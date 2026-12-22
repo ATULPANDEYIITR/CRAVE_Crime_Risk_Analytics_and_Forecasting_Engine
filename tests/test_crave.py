@@ -153,7 +153,7 @@ def test_risk_cell_aggregation_is_sorted_and_complete() -> None:
 
 def test_forecast_includes_zero_incident_dates() -> None:
     frame = sample_frame().iloc[[0, 2]].copy()
-    frame.loc[2, "timestamp"] = frame.loc[0, "timestamp"] + pd.Timedelta(days=2)
+    frame.loc[2, "timestamp"] = frame.loc[0, "timestamp"] + timedelta(days=2)
     forecast = create_daily_forecast(frame, days=3)
     assert len(forecast) == 3
     assert forecast.iloc[0]["predicted_incidents"] == pytest.approx(2 / 3, abs=0.02)

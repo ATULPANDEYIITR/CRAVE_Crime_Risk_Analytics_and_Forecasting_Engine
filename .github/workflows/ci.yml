@@ -20,9 +20,9 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -40,11 +40,13 @@ jobs:
         run: python -m build
 
   container-build:
-    name: Build local container image
+    name: Build and run local container
     runs-on: ubuntu-latest
     needs: test
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Build container
         run: docker build --tag crave:ci .
+      - name: Run container smoke test
+        run: docker run --rm crave:ci

@@ -4,7 +4,8 @@
 **Target branch:** main  
 **Original commit:** ece74351a1dd0d4e1465c42e39b79d18bc791851  
 **Plan commit:** d593192439a40a76c44afd97308a9fc6260cb1c8  
-**Implementation commit:** e64bc2a86baa2b53dd126923d8bd3af0470bba28
+**Core implementation:** e64bc2a86baa2b53dd126923d8bd3af0470bba28  
+**CI corrections:** 209bfc9321a4507e2ad42029a535710783e97bad, 0c70579e87ca10cc55cd57729987a0722e6e2f79
 
 ## Completed
 
@@ -19,45 +20,42 @@
 - [x] Hardened schema validation for missing fields, empty/duplicate IDs, invalid timestamps, non-numeric/non-finite/out-of-range coordinates, and empty/non-string crime labels.
 - [x] Normalised timestamps to UTC, made geographic cell precision configurable, and filled missing calendar dates with zero incidents for the forecast baseline.
 - [x] Added model target/feature checks, fitted-state checks, trusted-file warning, and persistence coverage.
-- [x] Expanded automated coverage from 5 to 30 tests. Local result on Python 3.13: 30 passed with no warnings.
+- [x] Expanded automated coverage from 5 to 30 tests. Local result on Python 3.13: 30 passed.
 - [x] Built a wheel locally with python -m pip wheel . --no-deps --no-build-isolation.
-- [x] Added least-privilege GitHub Actions CI for Python 3.10-3.13, production dependency auditing, lint, tests, bundled-data CLI smoke test, distribution build, and local Docker image build.
+- [x] Added least-privilege GitHub Actions CI for Python 3.10-3.13, production dependency auditing, lint, tests, bundled-data CLI smoke test, distribution build, and Docker build/run smoke tests.
 - [x] Added Dependabot configuration for Python dependencies, GitHub Actions, and Docker base images.
 - [x] Added a non-root Docker image, .dockerignore, .env.example, architecture and responsible-use documentation, updated README, changelog, and ignore rules.
-- [x] Ran a local CLI smoke test using rows from the repository dataset.
 - [x] Reviewed the pushed implementation diff. The sample CSV was unchanged; no existing files were deleted or secrets introduced.
-- [x] Published the implementation to main as e64bc2a86baa2b53dd126923d8bd3af0470bba28.
+- [x] Published implementation and follow-up CI fixes to main through fast-forward commits.
 
 ## Verification results and CI findings
 
-- Local test suite: 30 passed on Python 3.13, including after the CI corrective changes.
-- Local package installation: editable install passed with the already-installed runtime dependencies.
+- Local test suite after the final test-fixture correction: 30 passed on Python 3.13.
+- Local package installation: editable install passed with already-installed runtime dependencies.
 - Local distribution: wheel build passed.
 - Local syntax check: python -m compileall -q src tests main.py passed.
-- Local python -m crave --version: passed (CRAVE 0.1.0).
-- Local CLI smoke test: passed using sample rows from the repository sample CSV.
-- The first GitHub Actions run (51081000612) correctly exposed two issues: pip-audit scanned development/build-tool transitive dependencies and found vulnerable tool versions in Python 3.10/3.11; Ruff found three fixable issues (one import-spacing issue and two forward-reference annotations). Python 3.12 passed the first audit but failed the same Ruff check.
-- Corrective changes: split production dependencies into requirements-runtime.txt; audit only that production dependency graph; require setuptools>=84.1.0 in the isolated build system; upgrade pip/setuptools in CI; set Ruff's src/first-party configuration; and apply the Ruff fixes. No lint or audit check is disabled.
-- The revised CI run after this corrective commit is pending.
+- Local python -m crave --version and python main.py --version: both passed (CRAVE 0.1.0).
+- Local CLI smoke test: passed using rows from the repository sample CSV.
+- First GitHub Actions run (51081000612) exposed vulnerable transitive development/build-tool dependencies in the broad environment audit and three Ruff findings. Those were fixed by auditing the runtime dependency graph separately, raising the setuptools build-system floor, and correcting Ruff import/annotation issues.
+- Corrected GitHub Actions run (51081955880): all four Python matrix jobs (3.10, 3.11, 3.12, 3.13) passed production dependency audit, Ruff, tests, bundled-data CLI smoke test, and distribution build.
+- The Python 3.13 job reported 30 passed and one NumPy timedelta deprecation warning in the test fixture. The test now uses datetime.timedelta; the workflow now uses current Node 24-compatible action releases and runs the built Docker image as a smoke test. The newest workflow run is pending.
 - Local pip check reports a pre-existing shared-runner conflict unrelated to CRAVE (moviepy requires Pillow below 12, but the shared runner has Pillow 12.3.0).
-- Ruff, pip-audit and Docker are not available locally, and the local runtime has no outbound DNS. GitHub Actions is the verification route for lint, dependency audit, and the container build.
-- A local git clone could not resolve github.com. Repository changes are being pushed through the connected GitHub integration.
+- Ruff, pip-audit and Docker are not available locally, and the local runtime has no outbound DNS. GitHub Actions is the verification route for lint, dependency audit, and container execution.
+- A local git clone could not resolve github.com. GitHub Actions checks out a clean copy of the committed repository and runs installation/build/tests from it.
 
 ## Decisions and constraints
 
 - Keep CRAVE as a synthetic-data research/engineering CLI and Python library. Do not introduce person-level scoring, live surveillance, or operational policing features.
 - Preserve the existing repository visibility and licence.
 - No paid infrastructure or hosted deployment is required for this CLI project; provide a local container execution path instead.
-- The GitHub integration offers file/tree/commit operations but no dedicated tag-creation action. The starting commit is preserved on a backup branch; the requested backup tag remains blocked by tool capability.
+- The GitHub integration offers file/tree/commit operations but no dedicated tag-creation action. The starting commit is preserved on the backup branch; the requested backup tag remains blocked by tool capability.
 - Branch-protection status could not be read because the GitHub integration returned 403 for that endpoint; no rulesets were returned.
 
 ## Pending
 
-- [ ] Verify the corrected GitHub Actions run and fix any additional failures without weakening checks.
-- [ ] Perform a fresh clone/install/test/build/run from README instructions when network access permits.
-- [ ] Build and run the Docker image on a runner with Docker available.
-- [ ] Create a release tag only if CI passes, fresh-install verification is complete, and tag creation is available.
+- [ ] Verify the newest CI run including Docker image execution.
+- [ ] Create a release tag only if CI passes and tag creation is available.
 
 ## Next steps
 
-Inspect the corrected CI matrix and container-build result, then record the final acceptance status. Keep release and deployment claims limited to operations that are actually complete.
+Record the newest CI run result and final acceptance status. Do not claim a public deployment or release tag; neither is configured or available for this CLI project through the connected actions.
