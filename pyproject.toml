@@ -42,7 +42,9 @@ addopts = "-ra"
 target-version = "py310"
 line-length = 100
 src = ["src", "tests"]
-known-first-party = ["crave"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["crave"]
