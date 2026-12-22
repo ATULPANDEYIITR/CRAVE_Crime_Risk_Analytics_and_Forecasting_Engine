@@ -39,7 +39,7 @@ CRAVE is a research and engineering prototype. Its scores and forecasts are not 
     python -m pip install --upgrade pip
     python -m pip install -e ".[dev]"
 
-For runtime dependencies only, run the command python -m pip install . from the repository root. Supported dependency ranges are declared in pyproject.toml; requirements.txt is provided for simple development/test environment setup.
+For runtime dependencies only, run python -m pip install . from the repository root. The supported dependency ranges are declared in pyproject.toml; requirements-runtime.txt lists only production dependencies and requirements.txt adds the development tools.
 
 ## Usage
 
@@ -89,7 +89,7 @@ Install development tools with python -m pip install -e ".[dev]", then run:
     python -m pytest -q
     python -m build
 
-GitHub Actions runs linting, dependency auditing, tests, and package builds on Python 3.10, 3.11, 3.12, and 3.13, then builds the Docker image. No artifacts are published and no cloud resources are created.
+GitHub Actions runs linting, dependency auditing against requirements-runtime.txt, tests, and package builds on Python 3.10, 3.11, 3.12, and 3.13, then builds the Docker image. No artifacts are published and no cloud resources are created.
 
 ## Docker
 
@@ -138,5 +138,6 @@ The included data is synthetic. When testing with other datasets, use only data 
     ├── PLAN.md
     ├── PROGRESS.md
     ├── pyproject.toml
+    ├── requirements-runtime.txt
     ├── requirements.txt
     └── README.md

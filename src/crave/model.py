@@ -76,7 +76,7 @@ class CrimeRiskModel:
 
     def fit(
         self, frame: pd.DataFrame, target: pd.Series
-    ) -> "CrimeRiskModel":
+    ) -> CrimeRiskModel:
         """Fit the model after checking feature and target shape and values."""
         features = self._features(frame)
         values = self._target(target, len(features))
@@ -111,7 +111,7 @@ class CrimeRiskModel:
         joblib.dump(self, output_path)
 
     @staticmethod
-    def load(path: str | Path) -> "CrimeRiskModel":
+    def load(path: str | Path) -> CrimeRiskModel:
         """Load a trusted local model artifact (joblib files are executable data)."""
         model_path = Path(path).expanduser()
         if not model_path.is_file():
