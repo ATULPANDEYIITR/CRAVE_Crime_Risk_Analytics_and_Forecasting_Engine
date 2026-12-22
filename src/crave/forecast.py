@@ -1,113 +1,94 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import numpy as np
 import pandas as pd
 
+from .data import validate_dataframe
+
+MAX_FORECAST_DAYS = 365
+
 
 def create_daily_forecast(
-    frame: pd.DataFrame,
-    days: int = 7,
+    frame: pd.DataFrame, days: int = 7
 ) -> pd.DataFrame:
-    """Generate a simple statistical crime-risk forecast."""
-    if days < 1:
-        raise ValueError("days must be at least 1.")
+    """Project daily incident counts with a simple recent linear trend.
 
-    required = {"timestamp", "crime_type"}
+    Missing historical dates are treated as zero-incident days. This is a
+    transparent baseline, not a validated operational prediction model.
+    """
+    if isinstance(days, bool) or not isinstance(days, int):
+        raise TypeError("days must be an integer.")
+    if not 1 <= days <= MAX_FORECAST_DAYS:
+        raise ValueError(f"days must be between 1 and {MAX_FORECAST_DAYS}.")
 
-    missing = required.difference(frame.columns)
-    if missing:
-        raise ValueError(
-            f"Missing required columns: {sorted(missing)}"
-        )
-
+    validate_dataframe(frame)
     data = frame.copy()
     data["timestamp"] = pd.to_datetime(
-        data["timestamp"],
-        errors="coerce",
+        data["timestamp"], errors="coerce", utc=True, format="mixed"
     )
-
     if data["timestamp"].isna().any():
         raise ValueError("timestamp contains invalid values.")
 
-    daily = (
-        data.assign(
-            date=data["timestamp"].dt.normalize()
-        )
+    daily_counts = (
+        data.assign(date=data["timestamp"].dt.floor("D"))
         .groupby("date")
         .size()
-        .rename("incident_count")
-        .reset_index()
+        .sort_index()
     )
+    calendar = pd.date_range(
+        start=daily_counts.index.min(),
+        end=daily_counts.index.max(),
+        freq="D",
+        tz="UTC",
+    )
+    daily = daily_counts.reindex(calendar, fill_value=0).tail(14)
+    baseline = float(daily.mean())
 
-    if daily.empty:
-        raise ValueError("No historical incidents available.")
-
-    recent = daily.tail(min(14, len(daily)))
-    baseline = float(recent["incident_count"].mean())
-
-    if len(recent) >= 2:
-        x = np.arange(len(recent), dtype=float)
-        y = recent["incident_count"].to_numpy(dtype=float)
-        slope = float(np.polyfit(x, y, 1)[0])
+    if len(daily) >= 2:
+        x_values = np.arange(len(daily), dtype=float)
+        y_values = daily.to_numpy(dtype=float)
+        slope = float(np.polyfit(x_values, y_values, 1)[0])
     else:
         slope = 0.0
 
-    last_date = daily["date"].max()
-
+    last_date = daily.index.max()
+    trend = (
+        "increasing" if slope > 0.05 else "decreasing" if slope < -0.05 else "stable"
+    )
     rows = []
-
     for offset in range(1, days + 1):
-        forecast_date = last_date + timedelta(days=offset)
-        predicted = max(
-            0.0,
-            baseline + slope * offset,
-        )
-
+        predicted = max(0.0, baseline + slope * offset)
         rows.append(
             {
-                "date": forecast_date,
-                "predicted_incidents": round(
-                    predicted,
-                    2,
-                ),
-                "trend": (
-                    "increasing"
-                    if slope > 0.05
-                    else "decreasing"
-                    if slope < -0.05
-                    else "stable"
-                ),
+                "date": last_date + timedelta(days=offset),
+                "predicted_incidents": round(predicted, 2),
+                "trend": trend,
             }
         )
-
     return pd.DataFrame(rows)
 
 
-def add_risk_level(
-    forecast: pd.DataFrame,
-) -> pd.DataFrame:
-    """Convert predicted incident counts into risk levels."""
+def add_risk_level(forecast: pd.DataFrame) -> pd.DataFrame:
+    """Add relative LOW/MEDIUM/HIGH bands to a forecast without mutating it."""
+    if not isinstance(forecast, pd.DataFrame):
+        raise TypeError("forecast must be a pandas DataFrame.")
     if "predicted_incidents" not in forecast.columns:
-        raise ValueError(
-            "forecast must contain predicted_incidents."
-        )
+        raise ValueError("forecast must contain predicted_incidents.")
+    if forecast.empty:
+        raise ValueError("forecast cannot be empty.")
+
+    values = pd.to_numeric(forecast["predicted_incidents"], errors="coerce")
+    numeric = values.to_numpy(dtype=float, na_value=np.nan)
+    if not np.isfinite(numeric).all() or (numeric < 0).any():
+        raise ValueError("predicted_incidents must contain finite, non-negative values.")
 
     result = forecast.copy()
-
-    values = result["predicted_incidents"]
-
+    result["predicted_incidents"] = values.astype(float)
     q1 = float(values.quantile(0.33))
     q2 = float(values.quantile(0.66))
-
-    def classify(value: float) -> str:
-        if value <= q1:
-            return "LOW"
-        if value <= q2:
-            return "MEDIUM"
-        return "HIGH"
-
-    result["risk_level"] = values.apply(classify)
-
+    result["risk_level"] = values.map(
+        lambda value: "LOW" if value <= q1 else "MEDIUM" if value <= q2 else "HIGH"
+    )
     return result

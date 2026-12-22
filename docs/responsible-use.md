@@ -1,0 +1,9 @@
+# Responsible use and analytical limits
+
+CRAVE is an educational and research engineering prototype. Its bundled incident data is synthetic. Do not assume the sample represents real crime patterns, actual reporting rates, or any jurisdiction.
+
+The geographic risk_score is a hand-designed aggregation of incident count, crime-type diversity, and weekend counts. It is not a calibrated probability, causal estimate, individual risk score, or validated measure of future harm. The forecast is a simple recent linear-trend baseline. It does not model reporting bias, seasonality, policy changes, population exposure, spatial dependence, uncertainty, or changes in data collection.
+
+Do not use CRAVE outputs as the sole basis for law-enforcement deployment, investigation, surveillance, stops, searches, sanctions, resource allocation affecting individuals, or other consequential decisions. Do not upload personal, sensitive, or unlawfully obtained data. Before any research involving real records, establish lawful authority, data minimisation, access controls, retention limits, de-identification, security review, and appropriate ethics oversight.
+
+Any future real-world evaluation would require representative data, documented provenance, temporal and geographic external validation, subgroup and error analysis, calibration and uncertainty analysis, independent review, and ongoing monitoring. Synthetic demonstration results do not satisfy those requirements.

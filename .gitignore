@@ -1,5 +1,19 @@
-.venv/
+# Python bytecode and test/lint caches
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
 *.egg-info/
+.env
+!.env.example
+*.joblib
+*.pkl
+*.log
+.DS_Store
+Thumbs.db

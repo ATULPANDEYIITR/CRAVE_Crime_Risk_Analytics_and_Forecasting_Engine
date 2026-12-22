@@ -1,94 +1,142 @@
-\# CRAVE
+# CRAVE
 
+## Crime Risk Analytics and Forecasting Engine
 
+CRAVE is a Python command-line tool and library for exploratory analysis of **synthetic crime incident records**. It validates CSV data, derives time and geographic features, groups incidents into rounded geographic cells, calculates transparent aggregate scores, and produces a simple daily trend baseline. An optional Random Forest wrapper is available to experiments that supply their own appropriate target.
 
-\## Crime Risk Analytics and Forecasting Engine
+CRAVE is a research and engineering prototype. Its scores and forecasts are not calibrated probabilities or validated operational predictions. Do not use them as the basis for enforcement, surveillance, or consequential decisions about individuals. Read the Responsible use guide in docs/responsible-use.md before using data beyond the bundled synthetic example.
 
+## Features
 
+- CSV loading and strict incident schema validation.
+- Identifier uniqueness, timestamp parsing, finite coordinate, and latitude/longitude range checks.
+- UTC time features and configurable geographic cell precision.
+- Aggregate incident counts, crime-type diversity, weekend counts, and a documented heuristic score.
+- Daily trend forecast that treats missing historical dates as zero-incident days.
+- Relative LOW, MEDIUM, and HIGH labels for forecast values.
+- Optional Random Forest regression API with input validation, MAE/RMSE evaluation, and local model persistence.
+- CLI, Python module entry point, automated tests, CI, and Docker build.
 
-CRAVE is a Python-based analytics and machine-learning project for studying patterns in synthetic crime incident data, identifying geographic risk cells, and generating short-term statistical forecasts.
+## Requirements
 
+- Python 3.10 or later.
+- pip and a virtual environment.
+- Docker is optional and needed only for container execution.
 
+## Installation
 
-The project is designed as a research and engineering prototype using synthetic data. It supports experimentation with data engineering, feature engineering, machine learning, statistical forecasting, and analytical reporting.
+### Windows PowerShell
 
+    py -3 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    python -m pip install -e ".[dev]"
 
+### macOS or Linux
 
-\## Features
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -e ".[dev]"
 
+For runtime dependencies only, run the command python -m pip install . from the repository root. Supported dependency ranges are declared in pyproject.toml; requirements.txt is provided for simple development/test environment setup.
 
+## Usage
 
-\- Synthetic crime incident dataset
+Run the bundled synthetic dataset from the repository root:
 
-\- CSV data loading and validation
+    crave data/sample_crime_data.csv
 
-\- Timestamp and geographic feature engineering
+Equivalent module and compatibility entry points:
 
-\- Geographic risk-cell aggregation
+    python -m crave data/sample_crime_data.csv
+    python main.py data/sample_crime_data.csv
 
-\- Crime incident frequency analysis
+Available options:
 
-\- Random Forest regression model
+    crave data/sample_crime_data.csv --forecast-days 14 --top-cells 20 --grid-precision 2
+    crave --help
+    crave --version
 
-\- MAE and RMSE model evaluation
+--forecast-days accepts 1-365. --top-cells must be at least 1. --grid-precision accepts 0-6 decimal places. Input CSV files must contain incident_id, timestamp, latitude, longitude, and crime_type. Incident identifiers must be non-empty and unique; timestamps must be parseable; coordinates must be finite and within valid geographic bounds; crime labels must be non-empty strings. Timestamps are normalised to UTC.
 
-\- Seven-day statistical forecasting
+## Python API
 
-\- LOW, MEDIUM, and HIGH risk classification
+    from crave.data import load_csv
+    from crave.features import aggregate_risk_cells, build_features
+    from crave.forecast import add_risk_level, create_daily_forecast
 
-\- Command-line interface
+    incidents = load_csv("data/sample_crime_data.csv")
+    features = build_features(incidents, precision=2)
+    risk_cells = aggregate_risk_cells(incidents, precision=2)
+    forecast = add_risk_level(create_daily_forecast(incidents, days=7))
 
-\- Automated testing with pytest
+The CrimeRiskModel class is an optional regression helper. It does not select a target variable for the caller. Supply a clearly defined, leakage-free target and evaluate it with an appropriate temporal and/or geographic holdout. Only load joblib model files from trusted sources because deserialising untrusted joblib files can execute code.
 
+## Configuration
 
+CRAVE currently needs no environment variables, API keys, database, or external service. .env.example documents this intentionally empty configuration. CLI options are listed above.
 
-\## Project structure
+## Architecture
 
+The CLI calls the data validation layer, feature engineering and risk-cell aggregation, then the daily forecast baseline. The Random Forest helper is separate and is not automatically trained or used by the CLI. See docs/architecture.md for module boundaries and execution flow.
 
+## Tests and quality checks
 
-```text
+Install development tools with python -m pip install -e ".[dev]", then run:
 
-CRAVE\_Crime\_Risk\_Analytics\_and\_Forecasting\_Engine/
+    ruff check .
+    python -m pytest -q
+    python -m build
 
-│
+GitHub Actions runs linting, dependency auditing, tests, and package builds on Python 3.10, 3.11, 3.12, and 3.13, then builds the Docker image. No artifacts are published and no cloud resources are created.
 
-├── data/
+## Docker
 
-│   └── sample\_crime\_data.csv
+Build and run the sample analysis locally:
 
-│
+    docker build -t crave:local .
+    docker run --rm crave:local
 
-├── docs/
+To analyse a different local CSV, mount its directory and pass the path inside the container (Bash example):
 
-│
+    docker run --rm -v "$(pwd):/data:ro" crave:local /data/incidents.csv
 
-├── src/
+## Data and privacy
 
-│   └── crave/
+The included data is synthetic. When testing with other datasets, use only data you are authorised to process, minimise location and personal data, and do not commit private datasets. The repository ignores common local environment and generated model files. See docs/responsible-use.md for restrictions and evaluation requirements.
 
-│       ├── \_\_init\_\_.py
+## Troubleshooting
 
-│       ├── cli.py
+- **crave is not recognised:** activate the virtual environment or run python -m crave.
+- **Missing columns:** include all five required fields in the CSV header.
+- **Invalid coordinates:** latitude must be between -90 and 90; longitude must be between -180 and 180.
+- **Invalid timestamps:** use parseable ISO 8601 timestamps; values without an offset are treated as UTC.
+- **No module named crave:** install the project from its repository root with python -m pip install -e ".[dev]".
+- **Model load errors:** check that the file was created by a compatible CRAVE/Python/scikit-learn version and comes from a trusted source.
 
-│       ├── data.py
+## Project structure
 
-│       ├── features.py
-
-│       ├── forecast.py
-
-│       └── model.py
-
-│
-
-├── tests/
-
-│   └── test\_crave.py
-
-│
-
-├── main.py
-
-├── requirements.txt
-
-└── README.md
-
+    .
+    ├── .github/workflows/ci.yml
+    ├── data/sample_crime_data.csv
+    ├── docs/
+    │   ├── architecture.md
+    │   └── responsible-use.md
+    ├── src/crave/
+    │   ├── __init__.py
+    │   ├── __main__.py
+    │   ├── cli.py
+    │   ├── data.py
+    │   ├── features.py
+    │   ├── forecast.py
+    │   └── model.py
+    ├── tests/test_crave.py
+    ├── .env.example
+    ├── CHANGELOG.md
+    ├── Dockerfile
+    ├── PLAN.md
+    ├── PROGRESS.md
+    ├── pyproject.toml
+    ├── requirements.txt
+    └── README.md

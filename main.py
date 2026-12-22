@@ -1,10 +1,7 @@
-"""
-CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine
-"""
+"""Compatibility entry point for an installed CRAVE package."""
 
-def main():
-    print("Project initialized successfully.")
+from crave.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

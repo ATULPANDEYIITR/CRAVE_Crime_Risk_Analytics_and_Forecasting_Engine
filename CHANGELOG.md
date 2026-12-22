@@ -1,0 +1,21 @@
+# Changelog
+
+All notable project changes are recorded here. This project follows Semantic Versioning once public releases begin.
+
+## [0.1.0] - 2026-12-22
+
+### Added
+- Installable Python package and crave command-line entry point.
+- Strict incident schema and coordinate validation.
+- UTC timestamp handling and stable geographic cell identifiers.
+- Zero-filled daily history for baseline forecasting.
+- Model input, fitted-state, and persistence checks.
+- Expanded unit and CLI tests, CI, and a local Docker build.
+- Architecture and responsible-use documentation.
+
+### Changed
+- Removed unused plotting dependencies from the runtime requirements.
+- Updated README and ignore rules for the actual package layout.
+
+### Notes
+- Forecasts and geographic scores remain exploratory heuristics. This release is not validated for operational or individual-level decisions.
