@@ -1,0 +1,91 @@
+name: Create initial repository tags
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/create-initial-tags.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  create-tags:
+    name: Create verified backup and release tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create annotated tags without overwriting existing refs
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const tags = [
+              {
+                name: "backup-before-agent",
+                target: "ece74351a1dd0d4e1465c42e39b79d18bc791851",
+                message: "Backup of the original CRAVE repository state before the production-readiness work."
+              },
+              {
+                name: "v0.1.0",
+                target: "ecb916bf0bbbee98651ec3b94e8998afff6694f9",
+                message: "CRAVE 0.1.0 verified release. Python 3.10-3.13 CI and Docker build/run passed."
+              }
+            ];
+
+            for (const spec of tags) {
+              let existingRef = null;
+              try {
+                const response = await github.rest.git.getRef({
+                  owner,
+                  repo,
+                  ref: `tags/${spec.name}`
+                });
+                existingRef = response.data;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+
+              if (existingRef) {
+                let existingTarget = existingRef.object.sha;
+                if (existingRef.object.type === "tag") {
+                  const existingTag = await github.rest.git.getTag({
+                    owner,
+                    repo,
+                    tag_sha: existingRef.object.sha
+                  });
+                  existingTarget = existingTag.data.object.sha;
+                }
+                if (existingTarget !== spec.target) {
+                  throw new Error(
+                    `Refusing to overwrite ${spec.name}: expected ${spec.target}, found ${existingTarget}`
+                  );
+                }
+                core.info(`Tag ${spec.name} already exists at the expected commit.`);
+                continue;
+              }
+
+              const tagObject = await github.rest.git.createTag({
+                owner,
+                repo,
+                tag: spec.name,
+                message: spec.message,
+                object: spec.target,
+                type: "commit",
+                tagger: {
+                  name: "CRAVE Release Automation",
+                  email: "41898282+github-actions[bot]@users.noreply.github.com",
+                  date: new Date().toISOString()
+                }
+              });
+
+              await github.rest.git.createRef({
+                owner,
+                repo,
+                ref: `refs/tags/${spec.name}`,
+                sha: tagObject.data.sha
+              });
+
+              core.info(`Created annotated tag ${spec.name} at ${spec.target}.`);
+            }
