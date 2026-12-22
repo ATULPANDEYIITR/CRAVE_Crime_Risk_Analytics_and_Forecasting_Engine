@@ -21,7 +21,7 @@ This plan keeps the project within that scope. It does not turn CRAVE into a liv
 - [x] Container configuration builds and runs locally without requiring a paid service.
 - [x] No secrets were added; no tests were weakened to obtain a passing result.
 - [x] A clean GitHub Actions checkout can be installed, tested, built, and run through the documented workflow.
-- [ ] The requested backup/release tag is created after verification. The connected GitHub actions do not expose tag creation; the original commit is preserved on the backup-before-agent branch instead.
+- [x] Original-state backup tag and verified release tag are created and resolve to the intended commits.
 
 ## Prioritised milestones
 
@@ -32,27 +32,32 @@ Record the starting commit, preserve it on a backup reference, inspect repositor
 Harden CSV and DataFrame validation, feature generation, geographic aggregation, forecasting, model lifecycle checks, and CLI argument handling. Keep output deterministic and errors actionable.
 
 ### P2 - Packaging and verification
-Add standard Python packaging metadata and module/console entry points. Expand tests for validation, edge cases, model persistence, and CLI flows. Verify locally and on a clean CI checkout.
+Add standard Python packaging metadata and module/console entry points. Expand tests for validation, edge cases, model persistence, and CLI flows. Verify locally and on clean CI checkouts.
 
 ### P3 - CI and container execution
 Add GitHub Actions for lint, production dependency audit, tests, distribution builds, and a local container build/run. Add Dependabot updates. Do not provision hosted infrastructure or incur costs.
 
 ### P4 - Documentation and release readiness
-Update README, architecture and responsible-use documentation, changelog, ignore rules, and environment example. Record final verification. Create a tag/release only if checks pass and tag-creation tooling is available.
+Update README, architecture and responsible-use documentation, changelog, ignore rules, and environment example. Record final verification. Create backup and release tags after successful checks.
 
 ## Final verification
 
-- Final workflow: [GitHub Actions run 51082569626](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/51082569626), completed successfully on 2026-12-22.
-- Python 3.10, 3.11, 3.12, and 3.13: dependency audit, Ruff lint, 30 tests, bundled CSV CLI smoke test, wheel and source distribution build all passed.
+- Final code/documentation commit: `ecb916bf0bbbee98651ec3b94e8998afff6694f9`.
+- Final code CI: [GitHub Actions run 51083235692](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/51083235692), completed successfully on 2026-12-22.
+- Python 3.10, 3.11, 3.12, and 3.13: production dependency audit, Ruff lint, 30 tests, bundled CSV CLI smoke test, wheel and source distribution builds all passed.
 - Container: Docker image built and ran successfully; the CLI processed all 500 bundled sample records.
 - Local Python 3.13 verification: 30 tests passed without warnings, package wheel built, compileall passed, and both CLI entry points reported version 0.1.0.
 - The local environment could not clone github.com because outbound DNS was unavailable. GitHub Actions used a clean checkout and completed install, test, build, CLI, Docker build, and Docker run checks.
-- No hosted application deployment or live URL applies: CRAVE is a local CLI, not a network service. No paid hosting was created.
+- Backup tag `backup-before-agent` was created and verified at original commit `ece74351a1dd0d4e1465c42e39b79d18bc791851`.
+- Release tag `v0.1.0` was created and verified at commit `ecb916bf0bbbee98651ec3b94e8998afff6694f9`.
+- Tag automation: [GitHub Actions run 51087654802](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/51087654802), completed successfully. The automation only runs when its own workflow file is pushed to main, checks existing targets, and refuses to overwrite mismatched tags.
+- The tag workflow has `contents: write` permission scoped to that one job. The regular CI workflow remains read-only.
 
-## Decisions and remaining limitation
+## Decisions and remaining limitations
 
-- Preserve the repository visibility and existing licence.
+- Preserve repository visibility and the existing licence.
 - Keep CRAVE as a synthetic-data research/engineering CLI and library. Do not introduce person-level scoring, live surveillance, or operational policing features.
-- The original commit `ece74351a1dd0d4e1465c42e39b79d18bc791851` is preserved on `backup-before-agent`. A tag with the same name was not created because no tag-creation action is available through the connected GitHub integration.
-- The final CI run is green. The connected integration also does not expose release creation. No live deployment is appropriate for this CLI project.
-- GitHub branch-protection details returned 403 to the available read action, and no repository rulesets were returned. Fast-forward pushes to `main` succeeded without force-pushing.
+- No paid infrastructure or hosted deployment is required for this CLI project; Docker is the local execution path.
+- The original starting commit is preserved by both the backup branch and annotated backup tag.
+- The release is represented by the annotated `v0.1.0` Git tag. A separate GitHub Releases page was not published because the requested operation was to tag the release and no release-publishing action is needed.
+- GitHub branch-protection details could not be read because the integration returned 403 on that endpoint; no repository rulesets were returned. Fast-forward pushes to main succeeded without force-pushing.
