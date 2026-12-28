@@ -91,7 +91,7 @@ def rolling_origin_backtest(
         last_day_baseline = float(training_counts.iloc[-1])
         recent_mean_baseline = float(training_counts.tail(14).mean())
         for horizon_step, (forecast_row, actual) in enumerate(
-            zip(forecast.itertuples(index=False), actual_counts.to_numpy()), start=1
+            zip(forecast.itertuples(index=False), actual_counts.to_numpy(), strict=True), start=1
         ):
             rows.append(
                 {
