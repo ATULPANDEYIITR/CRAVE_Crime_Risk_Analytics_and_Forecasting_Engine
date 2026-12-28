@@ -60,3 +60,57 @@
 ## Pending
 
 None. The implementation, tests, CI, documentation, container verification, backup branch, backup tag, and release tag are complete.
+
+
+## Follow-up development (2026-12-28)
+
+**Branch:** `feat/walk-forward-evaluation-2026-12-28`  
+**Pull request:** [#4 - Add walk-forward forecast evaluation and dataset profiling](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/pull/4)
+
+### Implemented
+
+- Calendar-aligned dated-count forecasting with zero-incident dates preserved through the final training date.
+- Expanding-window chronological backtesting with training data limited to the forecast origin.
+- Comparison with last-day and trailing 14-day-mean baselines.
+- MAE, RMSE, signed mean error, and WAPE diagnostics.
+- Aggregate dataset profile and atomic JSON export without row-level incident identifiers.
+- CLI options, expanded tests, CI smoke coverage, updated usage and responsible-use documentation.
+- Follow-up roadmap for uncertainty, validation, reproducibility, and supply-chain quality.
+
+### Follow-up commits
+
+- `e901cb35cdd2ec79181db2b200cebfa916e6136c` - chronological forecasting backtesting.
+- `e7b26e5ecfdb8dd980958be2309db4f0132e6a0a` - backtesting integration and aggregate profiles.
+- `5d156d9ce7027e83902d95599b9af6aed728d7be` - documentation and CI smoke checks.
+- `faf0468071710888e2502ffad9cd19ea5ff0234e` - explicit alignment check in backtesting.
+- `a6d5a9d0f69abe2d5e227433c6ad56a15038e52b` - extended development roadmap.
+- `56960c48176eeb53b789ebd7a2f1a9b4c0e316be` - replace deprecated timedelta construction.
+- `fd06c01f02a41c85dc9ab1856fca83dccc952bbf` - standard-library import ordering.
+
+### CI verification status
+
+- The first PR run caught Ruff B905 for an implicit `zip()` alignment assumption. This was fixed with `strict=True`.
+- The next run passed audit, lint, 52 tests, standard and extended CLI checks, and package builds on Python 3.10, 3.11, 3.12, and 3.13.
+- The Python 3.12 and 3.13 runs reported NumPy timedelta deprecation warnings. Forecast arithmetic and test-fixture date arithmetic have been changed to use standard-library `datetime.timedelta`; a fresh run is required to confirm the warnings are gone.
+- Container verification was still queued at the time of this update. Do not treat it as passed until the final workflow run reports success.
+
+### Remaining release state
+
+PR #4 remains open and unmerged. The default branch and existing release tags have not been modified. The implementation is not yet considered fully verified until the final code and container workflow completes successfully.
+
+
+## Final source validation update (2026-12-28)
+
+**Validated source commit:** `fd06c01f02a41c85dc9ab1856fca83dccc952bbf`  
+**GitHub Actions run:** [52221704672](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52221704672)
+
+- Python 3.10, 3.11, 3.12, and 3.13 jobs all completed successfully.
+- Each version reported 52 passing tests.
+- Ruff passed on each version.
+- Production dependency audits reported no known vulnerabilities.
+- Standard CLI and backtesting/profile CLI smoke tests passed.
+- Source and wheel distributions built successfully.
+- The NumPy timedelta deprecation warnings seen in the earlier run no longer appeared in the four final matrix logs.
+- The final run's container job remained queued when this entry was recorded. The earlier full workflow run [52221439958](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52221439958) completed its Docker build and container smoke test successfully.
+
+The current branch tip adds this progress-document update after the validated source commit; no application source changes were made after the validated source commit. PR #4 remains open and unmerged.

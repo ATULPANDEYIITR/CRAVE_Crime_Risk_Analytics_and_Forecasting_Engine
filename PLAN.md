@@ -61,3 +61,49 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 - The original starting commit is preserved by both the backup branch and annotated backup tag.
 - The release is represented by the annotated `v0.1.0` Git tag. A separate GitHub Releases page was not published because the requested operation was to tag the release and no release-publishing action is needed.
 - GitHub branch-protection details could not be read because the integration returned 403 on that endpoint; no repository rulesets were returned. Fast-forward pushes to main succeeded without force-pushing.
+
+
+## Follow-up development roadmap (2026-12-28)
+
+### Scope guardrails
+
+CRAVE remains an aggregate research and engineering CLI/library. The roadmap does not require a database, REST service, frontend, live police feed, person-level scoring, surveillance integration, or paid cloud deployment. Any future expansion must retain the project's responsible-use restrictions.
+
+### Implemented in follow-up PR #4
+
+- [x] Calendar-aligned daily-count forecasting shared by standard forecast and backtesting paths.
+- [x] Expanding-window chronological rolling-origin backtesting with zero-count calendar days retained.
+- [x] Comparison with last-day and trailing 14-day-mean naïve baselines.
+- [x] MAE, RMSE, signed mean error, and WAPE metrics.
+- [x] Aggregate dataset profile with temporal coverage, category composition, rounded-cell counts, coordinate bounds, and daily-volume summaries.
+- [x] Atomic JSON profile export without incident identifiers or row-level records.
+- [x] CLI integration, unit/integration tests, CI smoke workflow, and updated responsible-use documentation.
+
+### Further prioritized opportunities
+
+1. Horizon-specific error analysis and baseline performance reports.
+2. Forecast residual analysis and empirical uncertainty intervals.
+3. Configurable trend lookback windows with sensitivity analysis.
+4. Temporal train/test evaluation for the optional Random Forest wrapper.
+5. Geographic holdout evaluation where the selected target and data support it.
+6. Dataset provenance manifests and stable content fingerprints.
+7. Model metadata sidecars recording feature schema, parameters, versions, and training window.
+8. Model artifact compatibility validation and safer persistence formats.
+9. Aggregate crime-category trends by weekday, hour, and month.
+10. Decomposition of heuristic cell scores into their count, diversity, and weekend components.
+11. Geographic grid precision sensitivity reporting.
+12. Structured JSON/CSV exports for cell and forecast tables.
+13. Dataset schema versioning and explicit timestamp policy tests.
+14. Input-volume and feature-generation benchmarks.
+15. Property-based validation tests for identifiers, dates, and coordinates.
+16. Coverage reporting with a justified quality threshold.
+17. Static security analysis for Python source and dependency metadata.
+18. SBOM generation and release provenance.
+19. Structured logging for batch execution and diagnostics.
+20. Container reproducibility, read-only filesystem checks, and runtime resource limits.
+21. Optional data adapters for documented, licensed, non-personal public datasets.
+22. Independent review of data representativeness, uncertainty, and fairness limitations before any real-world research claim.
+
+### Completion policy
+
+A roadmap item is complete only after implementation, relevant automated tests, documentation, and a verified GitHub Actions result. Forecasting metrics or aggregate profiles do not by themselves validate the analytical method for operational use.
