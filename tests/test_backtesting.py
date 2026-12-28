@@ -4,7 +4,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from crave.backtesting import rolling_origin_backtest, summarize_backtest
+from crave.backtesting import (
+    compare_backtest_forecasters,
+    rolling_origin_backtest,
+    summarize_backtest,
+)
 from crave.forecast import create_daily_forecast_from_counts
 
 
@@ -85,7 +89,7 @@ def test_rolling_backtest_rejects_insufficient_calendar_history() -> None:
     [
         ({"horizon": True}, TypeError, "horizon must be an integer"),
         ({"horizon": 0}, ValueError, "horizon must be between"),
-        ({"min_train_days": 1}, ValueError, "min_train_days must be between"),
+        ({"min_train_days": 1}, ValueError, "min_train_days must be between 2"),
         ({"min_train_days": 14.5}, TypeError, "min_train_days must be an integer"),
         ({"step_days": 0}, ValueError, "step_days must be between"),
     ],
@@ -102,6 +106,8 @@ def test_backtest_summary_metrics_are_correct() -> None:
             "date": pd.to_datetime(["2026-01-02", "2026-01-03"], utc=True),
             "horizon_step": [1, 2],
             "predicted_incidents": [2.0, 4.0],
+            "predicted_last_day": [2.0, 4.0],
+            "predicted_14_day_mean": [2.0, 4.0],
             "actual_incidents": [1.0, 5.0],
         }
     )
@@ -114,6 +120,25 @@ def test_backtest_summary_metrics_are_correct() -> None:
     assert summary["wape"] == pytest.approx(2 / 6)
 
 
+def test_backtest_comparison_includes_naive_baselines() -> None:
+    results = pd.DataFrame(
+        {
+            "origin_date": pd.to_datetime(["2026-01-01"], utc=True),
+            "date": pd.to_datetime(["2026-01-02"], utc=True),
+            "horizon_step": [1],
+            "predicted_incidents": [2.0],
+            "predicted_last_day": [1.0],
+            "predicted_14_day_mean": [3.0],
+            "actual_incidents": [2.0],
+        }
+    )
+    comparison = compare_backtest_forecasters(results)
+    assert comparison["method"].tolist() == ["trend", "last_day", "mean_14_day"]
+    assert comparison.loc[0, "mae"] == pytest.approx(0.0)
+    assert comparison.loc[1, "mae"] == pytest.approx(1.0)
+    assert comparison.loc[2, "mae"] == pytest.approx(1.0)
+
+
 def test_backtest_summary_handles_zero_actual_total() -> None:
     results = pd.DataFrame(
         {
@@ -121,6 +146,8 @@ def test_backtest_summary_handles_zero_actual_total() -> None:
             "date": pd.to_datetime(["2026-01-02"], utc=True),
             "horizon_step": [1],
             "predicted_incidents": [0.0],
+            "predicted_last_day": [0.0],
+            "predicted_14_day_mean": [0.0],
             "actual_incidents": [0.0],
         }
     )
@@ -134,6 +161,8 @@ def test_backtest_summary_rejects_non_finite_values() -> None:
             "date": pd.to_datetime(["2026-01-02"], utc=True),
             "horizon_step": [1],
             "predicted_incidents": [np.inf],
+            "predicted_last_day": [1.0],
+            "predicted_14_day_mean": [1.0],
             "actual_incidents": [0.0],
         }
     )
