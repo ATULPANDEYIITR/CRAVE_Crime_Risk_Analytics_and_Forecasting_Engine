@@ -2,6 +2,19 @@
 
 All notable project changes are recorded here. This project follows Semantic Versioning once public releases begin.
 
+## [Unreleased]
+
+### Added
+- Calendar-aligned rolling-origin backtesting for the daily trend baseline.
+- Last-day and recent 14-day-mean comparison baselines with MAE, RMSE, signed error, and WAPE.
+- Aggregate dataset profiling with temporal coverage, category composition, daily-volume summaries, and rounded spatial-cell diagnostics.
+- Atomic JSON export for aggregate dataset profiles.
+- CLI options for historical backtesting and profile export, with regression tests.
+
+### Changed
+- Refactored daily forecasting to accept dated count series so backtesting correctly honours zero-incident origin dates.
+- Expanded README, architecture, responsible-use, and CI smoke-test documentation for the new workflows.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
