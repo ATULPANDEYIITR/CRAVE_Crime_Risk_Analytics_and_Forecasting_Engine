@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 import json
 
 import pandas as pd
@@ -15,7 +16,7 @@ def sample_frame() -> pd.DataFrame:
         rows.append(
             {
                 "incident_id": f"PROFILE-{len(rows) + 1}",
-                "timestamp": start + pd.Timedelta(days=day, hours=9),
+                "timestamp": start + timedelta(days=day, hours=9),
                 "latitude": 26.8 + day / 100,
                 "longitude": 80.8 + day / 100,
                 "crime_type": category,

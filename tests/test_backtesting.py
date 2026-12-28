@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -25,7 +27,7 @@ def incident_frame(days: int = 45, zero_days: set[int] | None = None) -> pd.Data
             rows.append(
                 {
                     "incident_id": f"BT-{incident_number:05d}",
-                    "timestamp": start + pd.Timedelta(days=day_index, hours=8 + event_number),
+                    "timestamp": start + timedelta(days=day_index, hours=8 + event_number),
                     "latitude": 26.80 + (day_index % 5) / 100,
                     "longitude": 80.80 + (day_index % 7) / 100,
                     "crime_type": "THEFT" if event_number % 2 == 0 else "ASSAULT",

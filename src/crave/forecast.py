@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import numpy as np
 import pandas as pd
 
@@ -70,7 +72,7 @@ def create_daily_forecast_from_counts(
         predicted = max(0.0, baseline + slope * offset)
         rows.append(
             {
-                "date": last_date + pd.Timedelta(days=offset),
+                "date": last_date + timedelta(days=offset),
                 "predicted_incidents": round(predicted, 2),
                 "trend": trend,
             }

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 import json
 
 import pandas as pd
@@ -16,7 +17,7 @@ def sample_frame(days: int = 24) -> pd.DataFrame:
             rows.append(
                 {
                     "incident_id": f"CLI-{len(rows) + 1:04d}",
-                    "timestamp": start + pd.Timedelta(days=day, hours=10 + event),
+                    "timestamp": start + timedelta(days=day, hours=10 + event),
                     "latitude": 26.8 + (day % 4) / 100,
                     "longitude": 80.8 + (day % 3) / 100,
                     "crime_type": "THEFT" if event == 0 else "ASSAULT",
