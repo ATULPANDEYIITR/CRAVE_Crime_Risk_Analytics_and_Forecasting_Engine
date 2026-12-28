@@ -97,3 +97,20 @@ None. The implementation, tests, CI, documentation, container verification, back
 ### Remaining release state
 
 PR #4 remains open and unmerged. The default branch and existing release tags have not been modified. The implementation is not yet considered fully verified until the final code and container workflow completes successfully.
+
+
+## Final source validation update (2026-12-28)
+
+**Validated source commit:** `fd06c01f02a41c85dc9ab1856fca83dccc952bbf`  
+**GitHub Actions run:** [52221704672](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52221704672)
+
+- Python 3.10, 3.11, 3.12, and 3.13 jobs all completed successfully.
+- Each version reported 52 passing tests.
+- Ruff passed on each version.
+- Production dependency audits reported no known vulnerabilities.
+- Standard CLI and backtesting/profile CLI smoke tests passed.
+- Source and wheel distributions built successfully.
+- The NumPy timedelta deprecation warnings seen in the earlier run no longer appeared in the four final matrix logs.
+- The final run's container job remained queued when this entry was recorded. The earlier full workflow run [52221439958](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52221439958) completed its Docker build and container smoke test successfully.
+
+The current branch tip adds this progress-document update after the validated source commit; no application source changes were made after the validated source commit. PR #4 remains open and unmerged.
