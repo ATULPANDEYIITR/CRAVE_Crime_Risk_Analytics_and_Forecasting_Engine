@@ -4,9 +4,12 @@
 
 ### Added
 - Dataset provenance manifest generation with SHA-256 source and schema fingerprints.
+- Descriptive crime-category patterns by UTC weekday, hour, and month, including category-normalized cross-tab shares.
+- Shared atomic JSON serialization for provenance and temporal-pattern reports.
 - UTC coverage, validated record count, CSV size, and runtime-version metadata.
 - Atomic JSON manifest export and CLI support through --manifest-json.
 - Provenance tests for determinism, source mutation, privacy exclusions, and CLI behaviour.
+- Temporal analytics tests for aggregation reconciliation, UTC buckets, privacy exclusions, atomic exports, and CLI behaviour.
 
 
 All notable project changes are recorded here. This project follows Semantic Versioning once public releases begin.

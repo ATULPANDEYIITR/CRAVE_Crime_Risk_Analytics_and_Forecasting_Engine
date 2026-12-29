@@ -86,7 +86,7 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 8. Model-card sidecars containing feature schema, target definition, training window, and evaluation scope.
 9. Model feature-distribution drift reports using aggregate summaries.
 10. Decomposition of heuristic cell scores into incident count, category diversity, and weekend components.
-11. Aggregate crime-category trends by weekday, hour, and month.
+11. [x] Aggregate crime-category trends by weekday, hour, and month.
 12. Structured CSV and JSON exports for aggregate cell and forecast tables.
 13. Dataset schema versioning and explicit timestamp-policy compatibility checks.
 14. Property-based tests for data validation and calendar edge cases.
@@ -116,3 +116,16 @@ All future work remains within the aggregate research CLI/library scope. No pers
 - The provenance CLI smoke test generated a JSON manifest and Python's JSON parser validated it.
 - Docker image build and container smoke execution both passed.
 - A local Git clone could not resolve github.com in the execution environment; the authoritative tests ran in clean GitHub Actions checkouts.
+
+
+## Follow-up temporal analytics milestone (2026-12-29)
+
+- [x] Add category totals and crime-category cross-tabs by UTC weekday, hour, and month.
+- [x] Keep all seven weekdays, 24 hours, and 12 months visible in marginal summaries, including zero-volume buckets.
+- [x] Include per-category shares in cross-tabs so categories with different total volumes can be compared descriptively.
+- [x] Reconcile every cross-tab category total to the corresponding validated input category total.
+- [x] Exclude incident identifiers, coordinates, and row-level records from reports.
+- [x] Reuse a shared finite-number-safe atomic JSON writer.
+- [x] Add `--patterns-json`, CLI collision protection, unit tests, documentation, and CI smoke verification.
+
+The new summaries are descriptive only. They are not rates adjusted for population or reporting exposure, are not causal estimates, and must not be used to infer individual risk. Apply minimum-count suppression and access controls before sharing reports based on non-synthetic records.

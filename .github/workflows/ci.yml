@@ -40,6 +40,10 @@ jobs:
         run: |
           crave data/sample_crime_data.csv --manifest-json "$RUNNER_TEMP/crave-manifest.json"
           python -m json.tool "$RUNNER_TEMP/crave-manifest.json" > /dev/null
+      - name: Run temporal pattern report smoke test
+        run: |
+          crave data/sample_crime_data.csv --patterns-json "$RUNNER_TEMP/crave-patterns.json"
+          python -m json.tool "$RUNNER_TEMP/crave-patterns.json" > /dev/null
       - name: Build distributions
         run: python -m build
 

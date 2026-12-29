@@ -3,9 +3,7 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import json
-import os
 import platform
-import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +11,7 @@ import pandas as pd
 
 from . import __version__
 from .data import load_csv
+from .jsonio import save_json_document
 
 
 def _file_signature(path: Path) -> tuple[int, int, int]:
@@ -114,44 +113,4 @@ def save_dataset_manifest(
     manifest: dict[str, Any], path: str | Path
 ) -> Path:
     """Atomically write a finite, JSON-serializable dataset manifest."""
-    if not isinstance(manifest, dict):
-        raise TypeError("manifest must be a dictionary.")
-    try:
-        serialized = json.dumps(
-            manifest,
-            indent=2,
-            sort_keys=True,
-            ensure_ascii=False,
-            allow_nan=False,
-        )
-    except (TypeError, ValueError) as exc:
-        raise ValueError(
-            "manifest must contain JSON-serializable finite values."
-        ) from exc
-
-    destination = Path(path).expanduser()
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path: str | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=destination.parent,
-            prefix=f".{destination.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as temporary:
-            temporary_path = temporary.name
-            temporary.write(serialized)
-            temporary.write("\n")
-            temporary.flush()
-            os.fsync(temporary.fileno())
-        os.replace(temporary_path, destination)
-    except OSError:
-        if temporary_path is not None:
-            try:
-                os.unlink(temporary_path)
-            except FileNotFoundError:
-                pass
-        raise
-    return destination
+    return save_json_document(manifest, path, document_name="manifest")

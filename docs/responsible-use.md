@@ -12,3 +12,8 @@ Any future real-world evaluation would require representative data, documented p
 ## Provenance manifest handling
 
 A dataset manifest excludes incident identifiers, row-level records, and absolute source paths. It still contains a stable content fingerprint, schema details, record count, timestamp coverage, and software-version metadata. These fields can reveal that two parties hold the same dataset or disclose aspects of a dataset's coverage. Store manifests with the same access controls, retention limits, and sharing restrictions as the source data. A SHA-256 fingerprint verifies byte identity; it does not establish lawful provenance, representativeness, integrity before the hash was created, or analytical validity.
+
+
+## Temporal-pattern report handling
+
+Weekday, hour, month, and category tables are descriptive summaries of the supplied records. They do not adjust for population exposure, reporting rates, seasonality, changes in data collection, or other confounders, and they do not establish causation or forecast individual events. Small category/time buckets can disclose sensitive information even when direct identifiers and coordinates are removed. Apply minimum-count suppression, controlled access, retention limits, and a documented lawful basis before sharing any report derived from non-synthetic records.

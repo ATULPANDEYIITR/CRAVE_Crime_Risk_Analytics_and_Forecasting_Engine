@@ -91,3 +91,13 @@ The source/test and documentation milestones are committed to the remote develop
 - Workflow: [CI run 52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432).
 - PR #5 remains open and unmerged; main and PR #4 were not modified.
 - Local clone/testing was unavailable because this environment could not resolve github.com. All test evidence above comes from clean GitHub Actions checkouts.
+
+
+## Follow-up development (2026-12-29): temporal/category analytics
+
+- Added `src/crave/analytics.py` for aggregate crime-category totals and category-by-weekday/hour/month cross-tabs, normalized to UTC.
+- Added `src/crave/jsonio.py` as a shared atomic JSON writer and refactored provenance export to use it.
+- Added the `--patterns-json` CLI option and protection against output paths overwriting the input CSV or colliding with the manifest output.
+- Added dedicated unit and CLI tests for bucket reconciliation, zero-volume calendar bins, category shares, privacy exclusions, non-mutation, and JSON export.
+- Updated README, architecture, responsible-use guidance, changelog, PLAN.md, and CI to include the temporal-pattern smoke test.
+- Validation will be reported after the new PR head's GitHub Actions checks complete.
