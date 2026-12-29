@@ -36,7 +36,7 @@ def test_cli_exports_temporal_pattern_report(tmp_path, capsys) -> None:
     destination = tmp_path / "patterns.json"
     save_csv(sample_frame(), dataset)
 
-    result = main([str(dataset), "--patterns-json", str(destination)])
+    result = main([str(dataset), "--patterns-json", str(destination), "--plain"])
 
     output = capsys.readouterr().out
     report = json.loads(destination.read_text(encoding="utf-8"))

@@ -134,7 +134,7 @@ def test_cli_writes_manifest_and_reports_its_destination(tmp_path, capsys) -> No
     destination = tmp_path / "reports" / "manifest.json"
     save_csv(sample_frame(), dataset)
 
-    exit_code = main([str(dataset), "--manifest-json", str(destination)])
+    exit_code = main([str(dataset), "--manifest-json", str(destination), "--plain"])
     output = capsys.readouterr().out
 
     assert exit_code == 0
