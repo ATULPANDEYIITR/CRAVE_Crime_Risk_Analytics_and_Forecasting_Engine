@@ -61,3 +61,44 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 - The original starting commit is preserved by both the backup branch and annotated backup tag.
 - The release is represented by the annotated `v0.1.0` Git tag. A separate GitHub Releases page was not published because the requested operation was to tag the release and no release-publishing action is needed.
 - GitHub branch-protection details could not be read because the integration returned 403 on that endpoint; no repository rulesets were returned. Fast-forward pushes to main succeeded without force-pushing.
+
+
+## Follow-up roadmap and provenance milestone (2026-12-29)
+
+### Completed on an isolated development branch
+
+- [x] Add a path-free dataset manifest with SHA-256 source and schema fingerprints.
+- [x] Record CSV byte size, validated row count, column schema, UTC coverage, and runtime versions.
+- [x] Detect source changes during manifest generation and reject a source that no longer matches the DataFrame used for analysis.
+- [x] Write JSON manifests atomically and reject non-finite JSON values.
+- [x] Add CLI export, privacy safeguards, tests, and CI smoke coverage.
+- [ ] Confirm the GitHub Actions result for the pull request before considering this milestone verified.
+
+### Next prioritized opportunities
+
+1. Horizon-specific error scorecards for each forecast lead time.
+2. Residual distribution and signed-error diagnostics by forecast horizon.
+3. Seasonal-naive baselines that compare like weekdays without adding holiday assumptions.
+4. Sensitivity reports for the trend lookback window and grid precision.
+5. A target-definition contract for optional supervised models, including target provenance and leakage checks.
+6. A chronological train/test evaluation helper for caller-supplied regression targets.
+7. Geographic holdout evaluation when research design and sample size justify it.
+8. Model-card sidecars containing feature schema, target definition, training window, and evaluation scope.
+9. Model feature-distribution drift reports using aggregate summaries.
+10. Decomposition of heuristic cell scores into incident count, category diversity, and weekend components.
+11. Aggregate crime-category trends by weekday, hour, and month.
+12. Structured CSV and JSON exports for aggregate cell and forecast tables.
+13. Dataset schema versioning and explicit timestamp-policy compatibility checks.
+14. Property-based tests for data validation and calendar edge cases.
+15. Coverage reporting with a documented threshold and exclusions.
+16. Input-volume, memory, and feature-generation benchmarks on synthetic datasets.
+17. Static application security checks for Python source and configuration.
+18. Software bill of materials generation and release artifact provenance.
+19. Structured, privacy-conscious CLI logging with stable error codes.
+20. Reproducible container builds and read-only filesystem verification.
+21. Resource-limit guidance for large local datasets.
+22. Documented adapters for licensed, non-personal datasets where the data contract is explicit.
+23. Independent methodological review of representativeness, measurement bias, and uncertainty before making research claims.
+24. A model and dataset retention policy for local research artifacts.
+
+All future work remains within the aggregate research CLI/library scope. No person-level risk scoring, surveillance integrations, enforcement recommendations, live police feeds, or operational decision automation are part of this roadmap.

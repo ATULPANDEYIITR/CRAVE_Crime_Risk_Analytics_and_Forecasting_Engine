@@ -36,6 +36,10 @@ jobs:
         run: python -m pytest -q
       - name: Run bundled dataset smoke test
         run: crave data/sample_crime_data.csv --forecast-days 7 --top-cells 10
+      - name: Run provenance manifest smoke test
+        run: |
+          crave data/sample_crime_data.csv --manifest-json "$RUNNER_TEMP/crave-manifest.json"
+          python -m json.tool "$RUNNER_TEMP/crave-manifest.json" > /dev/null
       - name: Build distributions
         run: python -m build
 

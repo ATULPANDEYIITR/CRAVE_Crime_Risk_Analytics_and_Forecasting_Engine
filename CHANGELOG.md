@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Dataset provenance manifest generation with SHA-256 source and schema fingerprints.
+- UTC coverage, validated record count, CSV size, and runtime-version metadata.
+- Atomic JSON manifest export and CLI support through --manifest-json.
+- Provenance tests for determinism, source mutation, privacy exclusions, and CLI behaviour.
+
+
 All notable project changes are recorded here. This project follows Semantic Versioning once public releases begin.
 
 ## [0.1.0] - 2026-12-22

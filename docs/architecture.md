@@ -15,8 +15,9 @@
 - features.py: temporal and spatial features and cell aggregation.
 - forecast.py: baseline daily trend and relative forecast labels.
 - model.py: optional Random Forest regression wrapper and trusted local persistence.
+- provenance.py: reproducibility manifest generation, source-stability checks, and atomic JSON output.
 - cli.py and __main__.py: command-line interface.
 
 ## Execution and deployment
 
-CRAVE is a local batch CLI, not a network service. Install it as a Python package or build the supplied Docker image. No database, API key, external service, or environment variables are required. GitHub Actions runs lint, tests, dependency auditing, distribution build, and a local container build; it does not publish packages or deploy infrastructure.
+CRAVE is a local batch CLI, not a network service. Install it as a Python package or build the supplied Docker image. No database, API key, external service, or environment variables are required. GitHub Actions runs lint, tests, dependency auditing, provenance-manifest CLI smoke checks, distribution build, and a local container build; it does not publish packages or deploy infrastructure.

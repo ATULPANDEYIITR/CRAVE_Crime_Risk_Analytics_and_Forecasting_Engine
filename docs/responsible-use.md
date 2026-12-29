@@ -7,3 +7,8 @@ The geographic risk_score is a hand-designed aggregation of incident count, crim
 Do not use CRAVE outputs as the sole basis for law-enforcement deployment, investigation, surveillance, stops, searches, sanctions, resource allocation affecting individuals, or other consequential decisions. Do not upload personal, sensitive, or unlawfully obtained data. Before any research involving real records, establish lawful authority, data minimisation, access controls, retention limits, de-identification, security review, and appropriate ethics oversight.
 
 Any future real-world evaluation would require representative data, documented provenance, temporal and geographic external validation, subgroup and error analysis, calibration and uncertainty analysis, independent review, and ongoing monitoring. Synthetic demonstration results do not satisfy those requirements.
+
+
+## Provenance manifest handling
+
+A dataset manifest excludes incident identifiers, row-level records, and absolute source paths. It still contains a stable content fingerprint, schema details, record count, timestamp coverage, and software-version metadata. These fields can reveal that two parties hold the same dataset or disclose aspects of a dataset's coverage. Store manifests with the same access controls, retention limits, and sharing restrictions as the source data. A SHA-256 fingerprint verifies byte identity; it does not establish lawful provenance, representativeness, integrity before the hash was created, or analytical validity.

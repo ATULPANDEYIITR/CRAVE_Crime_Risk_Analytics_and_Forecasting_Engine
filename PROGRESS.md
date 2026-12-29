@@ -60,3 +60,22 @@
 ## Pending
 
 None. The implementation, tests, CI, documentation, container verification, backup branch, backup tag, and release tag are complete.
+
+
+## Follow-up development (2026-12-29): dataset provenance manifests
+
+**Branch:** `feat/dataset-provenance-manifests-2026-12-29`  
+**Implementation commit:** [21c9d7b2b7f43d4370e826b910e4154af811a696](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/21c9d7b2b43d4370e826b910e4154af811a696)
+
+### Implemented
+
+- Added `src/crave/provenance.py` to create a SHA-256 fingerprint of the source CSV and its ordered schema.
+- Recorded byte size, row count, UTC timestamp bounds, and versions of Python and runtime dependencies.
+- Excluded incident identifiers, row-level data, and absolute source paths from manifest output.
+- Added filesystem mutation detection and an optional exact DataFrame-to-source consistency check.
+- Added atomic JSON writing and a `--manifest-json` CLI option.
+- Added focused provenance and CLI tests.
+
+### Verification status
+
+The source/test milestone is committed to the remote development branch. GitHub Actions verification is pending until the pull request is opened and its workflow completes. No test or build result is claimed at this point.
