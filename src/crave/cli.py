@@ -8,6 +8,7 @@ from . import __version__
 from .data import load_csv
 from .features import aggregate_risk_cells
 from .forecast import add_risk_level, create_daily_forecast
+from .provenance import build_dataset_manifest, save_dataset_manifest
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,6 +32,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--grid-precision", type=int, default=2,
         help="Decimal places used to group latitude/longitude (0-6; default: 2).",
     )
+    parser.add_argument(
+        "--manifest-json",
+        type=Path,
+        default=None,
+        help="Write a SHA-256 dataset provenance manifest to this JSON path.",
+    )
     parser.add_argument("--version", action="version", version=f"CRAVE {__version__}")
     return parser
 
@@ -44,6 +51,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--top-cells must be at least 1.")
     if not 0 <= args.grid_precision <= 6:
         parser.error("--grid-precision must be between 0 and 6.")
+    if args.manifest_json is not None:
+        if args.manifest_json.expanduser().resolve() == args.dataset.expanduser().resolve():
+            parser.error("--manifest-json must not overwrite the input dataset.")
 
     try:
         frame = load_csv(args.dataset)
@@ -51,7 +61,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         forecast = add_risk_level(
             create_daily_forecast(frame, days=args.forecast_days)
         )
-    except (OSError, ValueError, TypeError) as exc:
+        if args.manifest_json is not None:
+            manifest = build_dataset_manifest(args.dataset, expected_frame=frame)
+            save_dataset_manifest(manifest, args.manifest_json)
+    except (OSError, ValueError, TypeError, RuntimeError) as exc:
         parser.exit(2, f"crave: error: {exc}\n")
 
     print("CRAVE | Crime Risk Analytics and Forecasting Engine")
@@ -68,6 +81,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     print("\nDaily baseline forecast (exploratory, not operationally validated)")
     print("-" * 64)
     print(forecast.to_string(index=False))
+    if args.manifest_json is not None:
+        print(f"Dataset provenance manifest written to: {args.manifest_json}")
     print("\nAnalysis complete. Interpret results only within the documented limits.")
     return 0
 
