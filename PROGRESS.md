@@ -101,3 +101,14 @@ The source/test and documentation milestones are committed to the remote develop
 - Added dedicated unit and CLI tests for bucket reconciliation, zero-volume calendar bins, category shares, privacy exclusions, non-mutation, and JSON export.
 - Updated README, architecture, responsible-use guidance, changelog, PLAN.md, and CI to include the temporal-pattern smoke test.
 - Validation will be reported after the new PR head's GitHub Actions checks complete.
+
+
+## Follow-up development (2026-12-29): terminal UI/UX
+
+- Added `src/crave/ui.py` with a Rich-based dashboard, three summary cards, aggregate-cell table, forecast table with relative bands, descriptive pattern highlights, and a responsible-interpretation panel.
+- Added terminal-aware status spinners for dataset loading, analytics, provenance generation, and report writing. Status animations are disabled when output is redirected.
+- Added `--no-color` for structured colour-free output and `--plain` for stable line-oriented output.
+- Added Rich as an explicit runtime dependency in `pyproject.toml` and `requirements-runtime.txt`.
+- Added UI unit tests and CLI tests, and updated README, architecture, responsible-use, changelog, PLAN.md and CI.
+- UI feature commit: [288fe05](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/288fe05ffdaa19ac73c4b919e16cf67b68e56b42).
+- CI verification for this milestone is pending.

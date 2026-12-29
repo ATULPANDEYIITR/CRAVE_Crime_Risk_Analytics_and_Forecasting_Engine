@@ -100,6 +100,7 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 22. Documented adapters for licensed, non-personal datasets where the data contract is explicit.
 23. Independent methodological review of representativeness, measurement bias, and uncertainty before making research claims.
 24. A model and dataset retention policy for local research artifacts.
+25. [x] Improve the terminal user experience with a structured dashboard, accessible output modes, and live status feedback.
 
 All future work remains within the aggregate research CLI/library scope. No person-level risk scoring, surveillance integrations, enforcement recommendations, live police feeds, or operational decision automation are part of this roadmap.
 
@@ -129,3 +130,17 @@ All future work remains within the aggregate research CLI/library scope. No pers
 - [x] Add `--patterns-json`, CLI collision protection, unit tests, documentation, and CI smoke verification.
 
 The new summaries are descriptive only. They are not rates adjusted for population or reporting exposure, are not causal estimates, and must not be used to infer individual risk. Apply minimum-count suppression and access controls before sharing reports based on non-synthetic records.
+
+
+## Follow-up terminal UI/UX milestone (2026-12-29)
+
+- [x] Add a reusable Rich-based terminal presentation module.
+- [x] Display dataset summary cards, aggregate-cell tables, forecast tables, and descriptive temporal-pattern highlights.
+- [x] Apply consistent colour semantics to relative forecast bands and section hierarchy.
+- [x] Show live status indicators only on interactive terminals.
+- [x] Add `--no-color` and `--plain` modes for accessibility, logs, and scripted execution.
+- [x] Render dataset-derived category labels as literal text instead of Rich markup.
+- [x] Add unit and CLI tests for dashboard layout, ANSI output, fallback behaviour, and plain output.
+- [x] Document terminal behaviour and add CI smoke checks for both accessible output modes.
+
+The user interface is a local terminal dashboard. It is not a web frontend; no unrelated frontend framework or server was introduced. Colour and layout are presentation only and do not change analytical semantics.

@@ -44,6 +44,12 @@ jobs:
         run: |
           crave data/sample_crime_data.csv --patterns-json "$RUNNER_TEMP/crave-patterns.json"
           python -m json.tool "$RUNNER_TEMP/crave-patterns.json" > /dev/null
+      - name: Run terminal UI smoke tests
+        run: |
+          crave data/sample_crime_data.csv --no-color > "$RUNNER_TEMP/crave-dashboard.txt"
+          grep -q "Leading geographic aggregates" "$RUNNER_TEMP/crave-dashboard.txt"
+          crave data/sample_crime_data.csv --plain > "$RUNNER_TEMP/crave-plain.txt"
+          grep -q "Incidents loaded:" "$RUNNER_TEMP/crave-plain.txt"
       - name: Build distributions
         run: python -m build
 

@@ -17,3 +17,8 @@ A dataset manifest excludes incident identifiers, row-level records, and absolut
 ## Temporal-pattern report handling
 
 Weekday, hour, month, and category tables are descriptive summaries of the supplied records. They do not adjust for population exposure, reporting rates, seasonality, changes in data collection, or other confounders, and they do not establish causation or forecast individual events. Small category/time buckets can disclose sensitive information even when direct identifiers and coordinates are removed. Apply minimum-count suppression, controlled access, retention limits, and a documented lawful basis before sharing any report derived from non-synthetic records.
+
+
+## Terminal display and log handling
+
+The terminal dashboard displays aggregate geographic-cell counts, heuristic scores, relative forecast bands, and category/time summaries. Its visual styling does not increase the analytical validity of these indicators. Treat terminal transcripts, redirected output, shell history, CI logs, and saved reports as potentially sensitive when using any non-synthetic dataset. The `--plain` mode is available for screen readers and predictable line-oriented output; `--no-color` retains structured tables without ANSI colour sequences.
