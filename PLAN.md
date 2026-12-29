@@ -72,7 +72,7 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 - [x] Detect source changes during manifest generation and reject a source that no longer matches the DataFrame used for analysis.
 - [x] Write JSON manifests atomically and reject non-finite JSON values.
 - [x] Add CLI export, privacy safeguards, tests, and CI smoke coverage.
-- [ ] Confirm the GitHub Actions result for the pull request before considering this milestone verified.
+- [x] Confirm the GitHub Actions result for the pull request before considering this milestone verified.
 
 ### Next prioritized opportunities
 
@@ -102,3 +102,17 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 24. A model and dataset retention policy for local research artifacts.
 
 All future work remains within the aggregate research CLI/library scope. No person-level risk scoring, surveillance integrations, enforcement recommendations, live police feeds, or operational decision automation are part of this roadmap.
+
+
+### Verified CI results (2026-12-29)
+
+- Pull request: [#5](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/pull/5).
+- Workflow: [CI run 52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432), completed successfully.
+- Python 3.10: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- Python 3.11: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- Python 3.12: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- Python 3.13: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- All four production dependency audits reported no known vulnerabilities.
+- The provenance CLI smoke test generated a JSON manifest and Python's JSON parser validated it.
+- Docker image build and container smoke execution both passed.
+- A local Git clone could not resolve github.com in the execution environment; the authoritative tests ran in clean GitHub Actions checkouts.

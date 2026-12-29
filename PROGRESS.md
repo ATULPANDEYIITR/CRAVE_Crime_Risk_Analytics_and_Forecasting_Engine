@@ -1,9 +1,9 @@
 # CRAVE engineering progress
 
-**Updated:** 2026-12-22  
+**Updated:** 2026-12-29  
 **Repository:** ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine  
 **Default branch:** main  
-**Current branch head before this progress update:** 8af7ac6ab2811267d4ad5cfad660c9a827af4153  
+**Current branch head before follow-up development:** 6870922bb59e445e852fbd3cbdca844d0b332b50  
 **Verified code/release commit:** ecb916bf0bbbee98651ec3b94e8998afff6694f9  
 **Original commit:** ece74351a1dd0d4e1465c42e39b79d18bc791851
 
@@ -78,4 +78,16 @@ None. The implementation, tests, CI, documentation, container verification, back
 
 ### Verification status
 
-The source/test milestone is committed to the remote development branch. GitHub Actions verification is pending until the pull request is opened and its workflow completes. No test or build result is claimed at this point.
+The source/test and documentation milestones are committed to the remote development branch. Pull request #5 is open and unmerged. GitHub Actions run [52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432) completed successfully on 2026-12-29.
+
+
+### Final verification for provenance milestone
+
+- Python 3.10: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Python 3.11: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Python 3.12: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Python 3.13: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Docker image build and container smoke test passed.
+- Workflow: [CI run 52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432).
+- PR #5 remains open and unmerged; main and PR #4 were not modified.
+- Local clone/testing was unavailable because this environment could not resolve github.com. All test evidence above comes from clean GitHub Actions checkouts.
