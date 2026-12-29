@@ -13,6 +13,7 @@ from .data import load_csv
 from .features import aggregate_risk_cells
 from .forecast import add_risk_level, create_daily_forecast
 from .provenance import build_dataset_manifest, save_dataset_manifest
+from .ui import create_console, render_dashboard, render_plain_report, status_context
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -48,6 +49,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Write aggregate crime-category weekday/hour/month summaries to JSON.",
     )
+    parser.add_argument(
+        "--no-color",
+        action="store_true",
+        help="Disable terminal colours while retaining structured tables.",
+    )
+    parser.add_argument(
+        "--plain",
+        action="store_true",
+        help="Use stable line-oriented output without panels, colours, or animation.",
+    )
     parser.add_argument("--version", action="version", version=f"CRAVE {__version__}")
     return parser
 
@@ -71,40 +82,37 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(output_paths) != len(set(output_paths)):
         parser.error("--manifest-json and --patterns-json must use different paths.")
 
+    console = create_console(no_color=args.no_color, plain=args.plain)
     try:
-        frame = load_csv(args.dataset)
-        risk_cells = aggregate_risk_cells(frame, precision=args.grid_precision)
-        forecast = add_risk_level(
-            create_daily_forecast(frame, days=args.forecast_days)
-        )
-        if args.manifest_json is not None:
-            manifest = build_dataset_manifest(args.dataset, expected_frame=frame)
-            save_dataset_manifest(manifest, args.manifest_json)
-        if args.patterns_json is not None:
+        with status_context(console, "Reading and validating incident dataset..."):
+            frame = load_csv(args.dataset)
+        with status_context(console, "Computing aggregate analytics and forecast..."):
+            risk_cells = aggregate_risk_cells(frame, precision=args.grid_precision)
+            forecast = add_risk_level(
+                create_daily_forecast(frame, days=args.forecast_days)
+            )
             patterns = build_temporal_pattern_report(frame)
-            save_temporal_pattern_report(patterns, args.patterns_json)
+        manifest = None
+        if args.manifest_json is not None:
+            with status_context(console, "Generating dataset provenance manifest..."):
+                manifest = build_dataset_manifest(args.dataset, expected_frame=frame)
+                save_dataset_manifest(manifest, args.manifest_json)
+        if patterns is not None and args.patterns_json is not None:
+            with status_context(console, "Writing temporal pattern report..."):
+                save_temporal_pattern_report(patterns, args.patterns_json)
     except (OSError, ValueError, TypeError, RuntimeError) as exc:
         parser.exit(2, f"crave: error: {exc}\n")
 
-    print("CRAVE | Crime Risk Analytics and Forecasting Engine")
-    print("=" * 64)
-    print(f"Incidents loaded: {len(frame):,}")
-    print(f"Unique geographic cells: {len(risk_cells):,}")
-    print(
-        "Data period (UTC): "
-        f"{frame['timestamp'].min()} to {frame['timestamp'].max()}"
-    )
-    print("\nTop geographic cells (heuristic score; not an individual risk score)")
-    print("-" * 64)
-    print(risk_cells.head(args.top_cells).to_string(index=False))
-    print("\nDaily baseline forecast (exploratory, not operationally validated)")
-    print("-" * 64)
-    print(forecast.to_string(index=False))
-    if args.manifest_json is not None:
-        print(f"Dataset provenance manifest written to: {args.manifest_json}")
-    if args.patterns_json is not None:
-        print(f"Aggregate temporal pattern report written to: {args.patterns_json}")
-    print("\nAnalysis complete. Interpret results only within the documented limits.")
+    output_args = {
+        "top_cells": args.top_cells,
+        "manifest_path": args.manifest_json,
+        "patterns_path": args.patterns_json,
+        "patterns": patterns,
+    }
+    if args.plain:
+        render_plain_report(console, frame, risk_cells, forecast, **output_args)
+    else:
+        render_dashboard(console, frame, risk_cells, forecast, **output_args)
     return 0
 
 
