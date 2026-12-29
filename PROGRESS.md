@@ -112,3 +112,14 @@ The source/test and documentation milestones are committed to the remote develop
 - Added UI unit tests and CLI tests, and updated README, architecture, responsible-use, changelog, PLAN.md and CI.
 - UI feature commit: [288fe05](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/288fe05ffdaa19ac73c4b919e16cf67b68e56b42).
 - CI verification for this milestone is pending.
+
+
+## Follow-up development (2026-12-29): offline HTML dashboard
+
+- Added `src/crave/html_report.py` to render and atomically save a standalone offline dashboard.
+- Added responsive summary cards, searchable/sortable aggregate-cell rows, inline SVG forecast chart, category-composition bars, and a responsible-interpretation section.
+- Added a restrictive Content Security Policy, HTML escaping for dataset-derived labels, and no external CDN/script/font/network dependency.
+- Added CLI option `--html-report`, included it in output-path collision checks, and surfaced the saved artifact in terminal and plain output.
+- Added HTML report unit tests and CLI tests; added CI smoke validation for CSP and the cell-filter interface.
+- HTML feature commit: [31187ef](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/31187ef8478dc13b51142fcba3d7c35be9e842b9).
+- CI verification for the HTML feature is pending.

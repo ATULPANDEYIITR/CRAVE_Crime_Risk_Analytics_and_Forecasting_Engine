@@ -21,6 +21,7 @@
 - analytics.py: descriptive temporal/category aggregates and cross-tab reports.
 - jsonio.py: shared atomic JSON serialization with finite-number validation.
 - ui.py: Rich dashboard rendering, plain-text fallback, colour controls, and terminal-aware progress status.
+- html_report.py: standalone HTML report generation, safe text escaping, inline SVG forecast chart, and atomic output writing.
 - cli.py and __main__.py: command-line interface.
 
 ## Execution and deployment

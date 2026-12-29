@@ -59,3 +59,16 @@ Progress indicators appear only when the program is connected to an interactive 
 | Completed execution | Green confirmation text |
 
 These colours are presentation cues only. They do not assign a new meaning or validity to the underlying measures.
+
+
+## Offline browser dashboard
+
+Generate a standalone HTML dashboard:
+
+```powershell
+crave data/sample_crime_data.csv --html-report reports/crave-dashboard.html
+```
+
+Open the resulting file locally in a browser. The report contains responsive summary cards, a geographic aggregate table with client-side search and sorting, an inline SVG forecast chart, relative forecast labels, and category-composition bars. It contains its own CSS and JavaScript and makes no external network requests. No web server or frontend build process is required.
+
+The HTML report excludes incident identifiers and row-level records. It still includes aggregate cell identifiers and counts, so it should be protected as a derived data artifact when it is created from non-synthetic data.

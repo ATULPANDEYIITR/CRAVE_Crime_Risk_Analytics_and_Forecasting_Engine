@@ -22,3 +22,8 @@ Weekday, hour, month, and category tables are descriptive summaries of the suppl
 ## Terminal display and log handling
 
 The terminal dashboard displays aggregate geographic-cell counts, heuristic scores, relative forecast bands, and category/time summaries. Its visual styling does not increase the analytical validity of these indicators. Treat terminal transcripts, redirected output, shell history, CI logs, and saved reports as potentially sensitive when using any non-synthetic dataset. The `--plain` mode is available for screen readers and predictable line-oriented output; `--no-color` retains structured tables without ANSI colour sequences.
+
+
+## Offline HTML report handling
+
+The optional HTML dashboard includes aggregate geographic-cell identifiers/counts, forecast values, relative bands, and category summaries. It intentionally excludes incident identifiers and row-level records, but aggregate outputs can still be sensitive. Store and share HTML reports with the same access controls and retention limits as the underlying dataset. The report is self-contained and makes no external network requests. Its browser interactions only filter and sort already-rendered aggregate rows; they do not transmit data. The embedded styles and script are presentation code, not a predictive or operational decision system.

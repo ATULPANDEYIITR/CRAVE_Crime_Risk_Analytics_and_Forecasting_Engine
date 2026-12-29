@@ -2,7 +2,7 @@
 
 ## Crime Risk Analytics and Forecasting Engine
 
-CRAVE is a Python command-line tool and library with a colourful, interactive terminal dashboard for exploratory analysis of **synthetic crime incident records**. It validates CSV data, derives time and geographic features, groups incidents into rounded geographic cells, calculates transparent aggregate scores, and produces a simple daily trend baseline. CRAVE can summarize crime-category patterns by UTC weekday, hour, and month, and export aggregate JSON reports. The CLI can also export a reproducibility manifest containing the CSV SHA-256 fingerprint, schema fingerprint, record count, UTC coverage, and runtime versions. An optional Random Forest wrapper is available to experiments that supply their own appropriate target.
+CRAVE is a Python command-line tool and library with a colourful, interactive terminal dashboard for exploratory analysis of **synthetic crime incident records**. It validates CSV data, derives time and geographic features, groups incidents into rounded geographic cells, calculates transparent aggregate scores, and produces a simple daily trend baseline. CRAVE can summarize crime-category patterns by UTC weekday, hour, and month, export aggregate JSON reports, and generate a self-contained interactive HTML dashboard that works offline. The CLI can also export a reproducibility manifest containing the CSV SHA-256 fingerprint, schema fingerprint, record count, UTC coverage, and runtime versions. An optional Random Forest wrapper is available to experiments that supply their own appropriate target.
 
 CRAVE is a research and engineering prototype. Its scores and forecasts are not calibrated probabilities or validated operational predictions. Do not use them as the basis for enforcement, surveillance, or consequential decisions about individuals. Read the Responsible use guide in docs/responsible-use.md before using data beyond the bundled synthetic example.
 
@@ -21,6 +21,7 @@ CRAVE is a research and engineering prototype. Its scores and forecasts are not 
 - Optional Random Forest regression API with input validation, MAE/RMSE evaluation, and local model persistence.
 - Rich terminal dashboard with summary cards, structured tables, relative forecast bands, descriptive-pattern highlights, and interactive progress indicators.
 - Accessible line-oriented output through --plain and colour-free tables through --no-color.
+- Standalone offline HTML dashboard with an SVG forecast chart, category bars, searchable/sortable cell table, responsive layout, and no external assets or network calls.
 - CLI, Python module entry point, automated tests, CI, and Docker build.
 
 ## Requirements
@@ -54,6 +55,7 @@ Run the bundled synthetic dataset from the repository root:
     crave data/sample_crime_data.csv
     crave data/sample_crime_data.csv --manifest-json reports/dataset-manifest.json
     crave data/sample_crime_data.csv --patterns-json reports/temporal-patterns.json
+    crave data/sample_crime_data.csv --html-report reports/crave-dashboard.html
 
 Equivalent module and compatibility entry points:
 
@@ -69,7 +71,7 @@ Available options:
     crave --help
     crave --version
 
-The default terminal interface uses Rich panels, summary cards, structured tables, and live status indicators when connected to an interactive terminal. --no-color retains the dashboard layout without ANSI colours. --plain provides stable line-oriented output for logs, screen readers, and scripts. Progress animation is automatically disabled when output is not an interactive terminal.
+The optional --html-report command writes a self-contained HTML dashboard that can be opened locally in a browser; it includes client-side cell search/sorting and an embedded SVG forecast chart, with no CDN, external JavaScript, or server. Protect the HTML file as a derived dataset report. The default terminal interface uses Rich panels, summary cards, structured tables, and live status indicators when connected to an interactive terminal. --no-color retains the dashboard layout without ANSI colours. --plain provides stable line-oriented output for logs, screen readers, and scripts. Progress animation is automatically disabled when output is not an interactive terminal.
 
 --forecast-days accepts 1-365. --top-cells must be at least 1. --grid-precision accepts 0-6 decimal places. The optional --patterns-json report contains descriptive crime-type totals and crime-category cross-tabs by UTC weekday, hour, and month; zero-volume weekday/hour/month buckets are retained. The optional manifest records the exact CSV content hash, file size, validated row count, ordered schema and schema hash, timestamp bounds, and package/runtime versions. It intentionally excludes incident IDs, row records, and absolute source paths. A content hash and aggregate time range can still be sensitive metadata; protect manifests with the same access controls as their source datasets. Temporal category summaries contain aggregate counts, but low-frequency categories and narrow time buckets can still expose sensitive patterns. Apply minimum-count suppression and access controls before sharing reports externally.
 
@@ -81,6 +83,7 @@ Input CSV files must contain incident_id, timestamp, latitude, longitude, and cr
     from crave.data import load_csv
     from crave.features import aggregate_risk_cells, build_features
     from crave.forecast import add_risk_level, create_daily_forecast
+    from crave.html_report import build_html_report, save_html_report
     from crave.provenance import build_dataset_manifest, save_dataset_manifest
 
     incidents = load_csv("data/sample_crime_data.csv")
@@ -91,6 +94,8 @@ Input CSV files must contain incident_id, timestamp, latitude, longitude, and cr
     save_dataset_manifest(manifest, "reports/dataset-manifest.json")
     patterns = build_temporal_pattern_report(incidents)
     save_temporal_pattern_report(patterns, "reports/temporal-patterns.json")
+    html = build_html_report(incidents, risk_cells, forecast, patterns)
+    save_html_report(html, "reports/crave-dashboard.html")
 
 The CrimeRiskModel class is an optional regression helper. It does not select a target variable for the caller. Supply a clearly defined, leakage-free target and evaluate it with an appropriate temporal and/or geographic holdout. Only load joblib model files from trusted sources because deserialising untrusted joblib files can execute code.
 
@@ -110,7 +115,7 @@ Install development tools with python -m pip install -e ".[dev]", then run:
     python -m pytest -q
     python -m build
 
-GitHub Actions runs linting, dependency auditing against requirements-runtime.txt, tests, standard CLI, provenance-manifest, temporal-pattern report, and terminal UI smoke checks, and package builds on Python 3.10, 3.11, 3.12, and 3.13, then builds the Docker image. No artifacts are published and no cloud resources are created.
+GitHub Actions runs linting, dependency auditing against requirements-runtime.txt, tests, standard CLI, provenance-manifest, temporal-pattern report, terminal UI, and offline HTML report smoke checks, and package builds on Python 3.10, 3.11, 3.12, and 3.13, then builds the Docker image. No artifacts are published and no cloud resources are created.
 
 ## Docker
 
@@ -149,6 +154,7 @@ The included data is synthetic. When testing with other datasets, use only data 
     │   ├── __init__.py
     │   ├── __main__.py
     │   ├── analytics.py
+    │   ├── html_report.py
     │   ├── ui.py
     │   ├── cli.py
     │   ├── data.py
@@ -162,6 +168,8 @@ The included data is synthetic. When testing with other datasets, use only data 
     ├── tests/test_cli_analytics.py
     ├── tests/test_ui.py
     ├── tests/test_cli_ui.py
+    ├── tests/test_html_report.py
+    ├── tests/test_cli_html.py
     ├── .env.example
     ├── CHANGELOG.md
     ├── Dockerfile

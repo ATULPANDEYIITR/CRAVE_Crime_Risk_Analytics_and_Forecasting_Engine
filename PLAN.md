@@ -101,6 +101,7 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 23. Independent methodological review of representativeness, measurement bias, and uncertainty before making research claims.
 24. A model and dataset retention policy for local research artifacts.
 25. [x] Improve the terminal user experience with a structured dashboard, accessible output modes, and live status feedback.
+26. [x] Add a self-contained offline HTML report with responsive layout, embedded chart, and client-side aggregate table interactions.
 
 All future work remains within the aggregate research CLI/library scope. No person-level risk scoring, surveillance integrations, enforcement recommendations, live police feeds, or operational decision automation are part of this roadmap.
 
@@ -144,3 +145,17 @@ The new summaries are descriptive only. They are not rates adjusted for populati
 - [x] Document terminal behaviour and add CI smoke checks for both accessible output modes.
 
 The user interface is a local terminal dashboard. It is not a web frontend; no unrelated frontend framework or server was introduced. Colour and layout are presentation only and do not change analytical semantics.
+
+
+## Follow-up offline HTML dashboard milestone (2026-12-29)
+
+- [x] Add a self-contained responsive HTML report export through `--html-report`.
+- [x] Display summary metrics, aggregate geographic cells, daily forecast chart/table, and category-composition bars.
+- [x] Add client-side search and sortable aggregate-cell columns using native browser JavaScript.
+- [x] Embed CSS, JavaScript, and SVG; do not use CDNs, external fonts, remote scripts, or a web server.
+- [x] Escape dataset-derived text and exclude incident identifiers and row-level records.
+- [x] Add Content Security Policy metadata and atomic UTF-8 file writing.
+- [x] Validate report-path collisions against the input CSV and other report outputs.
+- [x] Add HTML unit/CLI tests and a CI smoke check.
+
+The report is a local presentation of aggregates, not a new web service or operational decision interface. Saved HTML reports remain sensitive derived artifacts when built from non-synthetic data.
