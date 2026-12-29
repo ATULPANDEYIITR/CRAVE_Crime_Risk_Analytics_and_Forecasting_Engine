@@ -36,6 +36,25 @@ jobs:
         run: python -m pytest -q
       - name: Run bundled dataset smoke test
         run: crave data/sample_crime_data.csv --forecast-days 7 --top-cells 10
+      - name: Run provenance manifest smoke test
+        run: |
+          crave data/sample_crime_data.csv --manifest-json "$RUNNER_TEMP/crave-manifest.json"
+          python -m json.tool "$RUNNER_TEMP/crave-manifest.json" > /dev/null
+      - name: Run temporal pattern report smoke test
+        run: |
+          crave data/sample_crime_data.csv --patterns-json "$RUNNER_TEMP/crave-patterns.json"
+          python -m json.tool "$RUNNER_TEMP/crave-patterns.json" > /dev/null
+      - name: Run terminal UI smoke tests
+        run: |
+          crave data/sample_crime_data.csv --no-color > "$RUNNER_TEMP/crave-dashboard.txt"
+          grep -q "Leading geographic aggregates" "$RUNNER_TEMP/crave-dashboard.txt"
+          crave data/sample_crime_data.csv --plain > "$RUNNER_TEMP/crave-plain.txt"
+          grep -q "Incidents loaded:" "$RUNNER_TEMP/crave-plain.txt"
+      - name: Run standalone HTML dashboard smoke test
+        run: |
+          crave data/sample_crime_data.csv --html-report "$RUNNER_TEMP/crave-dashboard.html" --plain
+          grep -q 'Content-Security-Policy' "$RUNNER_TEMP/crave-dashboard.html"
+          grep -q 'id="cell-filter"' "$RUNNER_TEMP/crave-dashboard.html"
       - name: Build distributions
         run: python -m build
 

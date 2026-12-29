@@ -61,3 +61,101 @@ Update README, architecture and responsible-use documentation, changelog, ignore
 - The original starting commit is preserved by both the backup branch and annotated backup tag.
 - The release is represented by the annotated `v0.1.0` Git tag. A separate GitHub Releases page was not published because the requested operation was to tag the release and no release-publishing action is needed.
 - GitHub branch-protection details could not be read because the integration returned 403 on that endpoint; no repository rulesets were returned. Fast-forward pushes to main succeeded without force-pushing.
+
+
+## Follow-up roadmap and provenance milestone (2026-12-29)
+
+### Completed on an isolated development branch
+
+- [x] Add a path-free dataset manifest with SHA-256 source and schema fingerprints.
+- [x] Record CSV byte size, validated row count, column schema, UTC coverage, and runtime versions.
+- [x] Detect source changes during manifest generation and reject a source that no longer matches the DataFrame used for analysis.
+- [x] Write JSON manifests atomically and reject non-finite JSON values.
+- [x] Add CLI export, privacy safeguards, tests, and CI smoke coverage.
+- [x] Confirm the GitHub Actions result for the pull request before considering this milestone verified.
+
+### Next prioritized opportunities
+
+1. Horizon-specific error scorecards for each forecast lead time.
+2. Residual distribution and signed-error diagnostics by forecast horizon.
+3. Seasonal-naive baselines that compare like weekdays without adding holiday assumptions.
+4. Sensitivity reports for the trend lookback window and grid precision.
+5. A target-definition contract for optional supervised models, including target provenance and leakage checks.
+6. A chronological train/test evaluation helper for caller-supplied regression targets.
+7. Geographic holdout evaluation when research design and sample size justify it.
+8. Model-card sidecars containing feature schema, target definition, training window, and evaluation scope.
+9. Model feature-distribution drift reports using aggregate summaries.
+10. Decomposition of heuristic cell scores into incident count, category diversity, and weekend components.
+11. [x] Aggregate crime-category trends by weekday, hour, and month.
+12. Structured CSV and JSON exports for aggregate cell and forecast tables.
+13. Dataset schema versioning and explicit timestamp-policy compatibility checks.
+14. Property-based tests for data validation and calendar edge cases.
+15. Coverage reporting with a documented threshold and exclusions.
+16. Input-volume, memory, and feature-generation benchmarks on synthetic datasets.
+17. Static application security checks for Python source and configuration.
+18. Software bill of materials generation and release artifact provenance.
+19. Structured, privacy-conscious CLI logging with stable error codes.
+20. Reproducible container builds and read-only filesystem verification.
+21. Resource-limit guidance for large local datasets.
+22. Documented adapters for licensed, non-personal datasets where the data contract is explicit.
+23. Independent methodological review of representativeness, measurement bias, and uncertainty before making research claims.
+24. A model and dataset retention policy for local research artifacts.
+25. [x] Improve the terminal user experience with a structured dashboard, accessible output modes, and live status feedback.
+26. [x] Add a self-contained offline HTML report with responsive layout, embedded chart, and client-side aggregate table interactions.
+
+All future work remains within the aggregate research CLI/library scope. No person-level risk scoring, surveillance integrations, enforcement recommendations, live police feeds, or operational decision automation are part of this roadmap.
+
+
+### Verified CI results (2026-12-29)
+
+- Pull request: [#5](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/pull/5).
+- Workflow: [CI run 52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432), completed successfully.
+- Python 3.10: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- Python 3.11: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- Python 3.12: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- Python 3.13: 40 tests passed; Ruff, production dependency audit, CLI smoke checks, and source/wheel builds passed.
+- All four production dependency audits reported no known vulnerabilities.
+- The provenance CLI smoke test generated a JSON manifest and Python's JSON parser validated it.
+- Docker image build and container smoke execution both passed.
+- A local Git clone could not resolve github.com in the execution environment; the authoritative tests ran in clean GitHub Actions checkouts.
+
+
+## Follow-up temporal analytics milestone (2026-12-29)
+
+- [x] Add category totals and crime-category cross-tabs by UTC weekday, hour, and month.
+- [x] Keep all seven weekdays, 24 hours, and 12 months visible in marginal summaries, including zero-volume buckets.
+- [x] Include per-category shares in cross-tabs so categories with different total volumes can be compared descriptively.
+- [x] Reconcile every cross-tab category total to the corresponding validated input category total.
+- [x] Exclude incident identifiers, coordinates, and row-level records from reports.
+- [x] Reuse a shared finite-number-safe atomic JSON writer.
+- [x] Add `--patterns-json`, CLI collision protection, unit tests, documentation, and CI smoke verification.
+
+The new summaries are descriptive only. They are not rates adjusted for population or reporting exposure, are not causal estimates, and must not be used to infer individual risk. Apply minimum-count suppression and access controls before sharing reports based on non-synthetic records.
+
+
+## Follow-up terminal UI/UX milestone (2026-12-29)
+
+- [x] Add a reusable Rich-based terminal presentation module.
+- [x] Display dataset summary cards, aggregate-cell tables, forecast tables, and descriptive temporal-pattern highlights.
+- [x] Apply consistent colour semantics to relative forecast bands and section hierarchy.
+- [x] Show live status indicators only on interactive terminals.
+- [x] Add `--no-color` and `--plain` modes for accessibility, logs, and scripted execution.
+- [x] Render dataset-derived category labels as literal text instead of Rich markup.
+- [x] Add unit and CLI tests for dashboard layout, ANSI output, fallback behaviour, and plain output.
+- [x] Document terminal behaviour and add CI smoke checks for both accessible output modes.
+
+The user interface is a local terminal dashboard. It is not a web frontend; no unrelated frontend framework or server was introduced. Colour and layout are presentation only and do not change analytical semantics.
+
+
+## Follow-up offline HTML dashboard milestone (2026-12-29)
+
+- [x] Add a self-contained responsive HTML report export through `--html-report`.
+- [x] Display summary metrics, aggregate geographic cells, daily forecast chart/table, and category-composition bars.
+- [x] Add client-side search and sortable aggregate-cell columns using native browser JavaScript.
+- [x] Embed CSS, JavaScript, and SVG; do not use CDNs, external fonts, remote scripts, or a web server.
+- [x] Escape dataset-derived text and exclude incident identifiers and row-level records.
+- [x] Add Content Security Policy metadata and atomic UTF-8 file writing.
+- [x] Validate report-path collisions against the input CSV and other report outputs.
+- [x] Add HTML unit/CLI tests and a CI smoke check.
+
+The report is a local presentation of aggregates, not a new web service or operational decision interface. Saved HTML reports remain sensitive derived artifacts when built from non-synthetic data.

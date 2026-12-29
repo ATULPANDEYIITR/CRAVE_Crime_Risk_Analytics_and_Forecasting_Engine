@@ -1,9 +1,9 @@
 # CRAVE engineering progress
 
-**Updated:** 2026-12-22  
+**Updated:** 2026-12-29  
 **Repository:** ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine  
 **Default branch:** main  
-**Current branch head before this progress update:** 8af7ac6ab2811267d4ad5cfad660c9a827af4153  
+**Current branch head before follow-up development:** 6870922bb59e445e852fbd3cbdca844d0b332b50  
 **Verified code/release commit:** ecb916bf0bbbee98651ec3b94e8998afff6694f9  
 **Original commit:** ece74351a1dd0d4e1465c42e39b79d18bc791851
 
@@ -60,3 +60,66 @@
 ## Pending
 
 None. The implementation, tests, CI, documentation, container verification, backup branch, backup tag, and release tag are complete.
+
+
+## Follow-up development (2026-12-29): dataset provenance manifests
+
+**Branch:** `feat/dataset-provenance-manifests-2026-12-29`  
+**Implementation commit:** [21c9d7b2b7f43d4370e826b910e4154af811a696](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/21c9d7b2b43d4370e826b910e4154af811a696)
+
+### Implemented
+
+- Added `src/crave/provenance.py` to create a SHA-256 fingerprint of the source CSV and its ordered schema.
+- Recorded byte size, row count, UTC timestamp bounds, and versions of Python and runtime dependencies.
+- Excluded incident identifiers, row-level data, and absolute source paths from manifest output.
+- Added filesystem mutation detection and an optional exact DataFrame-to-source consistency check.
+- Added atomic JSON writing and a `--manifest-json` CLI option.
+- Added focused provenance and CLI tests.
+
+### Verification status
+
+The source/test and documentation milestones are committed to the remote development branch. Pull request #5 is open and unmerged. GitHub Actions run [52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432) completed successfully on 2026-12-29.
+
+
+### Final verification for provenance milestone
+
+- Python 3.10: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Python 3.11: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Python 3.12: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Python 3.13: 40 tests passed; Ruff passed; production dependency audit found no known vulnerabilities; bundled CLI, manifest CLI, and distribution builds passed.
+- Docker image build and container smoke test passed.
+- Workflow: [CI run 52443672432](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/actions/runs/52443672432).
+- PR #5 remains open and unmerged; main and PR #4 were not modified.
+- Local clone/testing was unavailable because this environment could not resolve github.com. All test evidence above comes from clean GitHub Actions checkouts.
+
+
+## Follow-up development (2026-12-29): temporal/category analytics
+
+- Added `src/crave/analytics.py` for aggregate crime-category totals and category-by-weekday/hour/month cross-tabs, normalized to UTC.
+- Added `src/crave/jsonio.py` as a shared atomic JSON writer and refactored provenance export to use it.
+- Added the `--patterns-json` CLI option and protection against output paths overwriting the input CSV or colliding with the manifest output.
+- Added dedicated unit and CLI tests for bucket reconciliation, zero-volume calendar bins, category shares, privacy exclusions, non-mutation, and JSON export.
+- Updated README, architecture, responsible-use guidance, changelog, PLAN.md, and CI to include the temporal-pattern smoke test.
+- Validation will be reported after the new PR head's GitHub Actions checks complete.
+
+
+## Follow-up development (2026-12-29): terminal UI/UX
+
+- Added `src/crave/ui.py` with a Rich-based dashboard, three summary cards, aggregate-cell table, forecast table with relative bands, descriptive pattern highlights, and a responsible-interpretation panel.
+- Added terminal-aware status spinners for dataset loading, analytics, provenance generation, and report writing. Status animations are disabled when output is redirected.
+- Added `--no-color` for structured colour-free output and `--plain` for stable line-oriented output.
+- Added Rich as an explicit runtime dependency in `pyproject.toml` and `requirements-runtime.txt`.
+- Added UI unit tests and CLI tests, and updated README, architecture, responsible-use, changelog, PLAN.md and CI.
+- UI feature commit: [288fe05](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/288fe05ffdaa19ac73c4b919e16cf67b68e56b42).
+- CI verification for this milestone is pending.
+
+
+## Follow-up development (2026-12-29): offline HTML dashboard
+
+- Added `src/crave/html_report.py` to render and atomically save a standalone offline dashboard.
+- Added responsive summary cards, searchable/sortable aggregate-cell rows, inline SVG forecast chart, category-composition bars, and a responsible-interpretation section.
+- Added a restrictive Content Security Policy, HTML escaping for dataset-derived labels, and no external CDN/script/font/network dependency.
+- Added CLI option `--html-report`, included it in output-path collision checks, and surfaced the saved artifact in terminal and plain output.
+- Added HTML report unit tests and CLI tests; added CI smoke validation for CSP and the cell-filter interface.
+- HTML feature commit: [31187ef](https://github.com/ATULPANDEYIITR/CRAVE_Crime_Risk_Analytics_and_Forecasting_Engine/commit/31187ef8478dc13b51142fcba3d7c35be9e842b9).
+- CI verification for the HTML feature is pending.
