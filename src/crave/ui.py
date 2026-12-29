@@ -50,6 +50,7 @@ def render_plain_report(
     top_cells: int,
     manifest_path: Path | None = None,
     patterns_path: Path | None = None,
+    html_path: Path | None = None,
     patterns: dict[str, Any] | None = None,
 ) -> None:
     """Render the stable, line-oriented output for scripts and accessibility."""
@@ -80,6 +81,8 @@ def render_plain_report(
         console.print(Text(f"Dataset provenance manifest written to: {manifest_path}"))
     if patterns_path is not None:
         console.print(Text(f"Aggregate temporal pattern report written to: {patterns_path}"))
+    if html_path is not None:
+        console.print(Text(f"Standalone HTML dashboard written to: {html_path}"))
     console.print("\nAnalysis complete. Interpret results only within the documented limits.")
 
 
@@ -279,6 +282,8 @@ def render_dashboard(
         output_paths.append(("Provenance manifest", manifest_path))
     if patterns_path is not None:
         output_paths.append(("Temporal pattern report", patterns_path))
+    if html_path is not None:
+        output_paths.append(("Interactive HTML dashboard", html_path))
     if output_paths:
         files = Table(box=box.SIMPLE, show_header=False, expand=True)
         files.add_column("Artifact", style="bold")

@@ -11,6 +11,7 @@ from .analytics import (
 )
 from .data import load_csv
 from .features import aggregate_risk_cells
+from .html_report import build_html_report, save_html_report
 from .forecast import add_risk_level, create_daily_forecast
 from .provenance import build_dataset_manifest, save_dataset_manifest
 from .ui import create_console, render_dashboard, render_plain_report, status_context
@@ -50,6 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write aggregate crime-category weekday/hour/month summaries to JSON.",
     )
     parser.add_argument(
+        "--html-report",
+        type=Path,
+        default=None,
+        help="Write a self-contained, interactive HTML dashboard to this path.",
+    )
+    parser.add_argument(
         "--no-color",
         action="store_true",
         help="Disable terminal colours while retaining structured tables.",
@@ -74,13 +81,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--grid-precision must be between 0 and 6.")
     output_paths = [
         path.expanduser().resolve()
-        for path in (args.manifest_json, args.patterns_json)
+        for path in (args.manifest_json, args.patterns_json, args.html_report)
         if path is not None
     ]
     if args.dataset.expanduser().resolve() in output_paths:
-        parser.error("JSON report paths must not overwrite the input dataset.")
+        parser.error("Report output paths must not overwrite the input dataset.")
     if len(output_paths) != len(set(output_paths)):
-        parser.error("--manifest-json and --patterns-json must use different paths.")
+        parser.error("All report output paths must be different.")
 
     console = create_console(no_color=args.no_color, plain=args.plain)
     try:
@@ -100,6 +107,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if patterns is not None and args.patterns_json is not None:
             with status_context(console, "Writing temporal pattern report..."):
                 save_temporal_pattern_report(patterns, args.patterns_json)
+        if args.html_report is not None:
+            with status_context(console, "Building offline HTML dashboard..."):
+                html_document = build_html_report(frame, risk_cells, forecast, patterns)
+                save_html_report(html_document, args.html_report)
     except (OSError, ValueError, TypeError, RuntimeError) as exc:
         parser.exit(2, f"crave: error: {exc}\n")
 
@@ -107,6 +118,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "top_cells": args.top_cells,
         "manifest_path": args.manifest_json,
         "patterns_path": args.patterns_json,
+        "html_path": args.html_report,
         "patterns": patterns,
     }
     if args.plain:
