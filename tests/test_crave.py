@@ -235,7 +235,7 @@ def test_model_load_requires_existing_file(tmp_path) -> None:
 def test_cli_runs_on_a_valid_csv(tmp_path, capsys) -> None:
     dataset = tmp_path / "incidents.csv"
     save_csv(sample_frame(), dataset)
-    assert main([str(dataset), "--forecast-days", "3", "--top-cells", "2"]) == 0
+    assert main([str(dataset), "--forecast-days", "3", "--top-cells", "2", "--plain"]) == 0
     output = capsys.readouterr().out
     assert "Incidents loaded: 20" in output
     assert "Daily baseline forecast" in output

@@ -77,9 +77,9 @@ def render_plain_report(
                 )
             )
     if manifest_path is not None:
-        console.print(f"Dataset provenance manifest written to: {manifest_path}")
+        console.print(Text(f"Dataset provenance manifest written to: {manifest_path}"))
     if patterns_path is not None:
-        console.print(f"Aggregate temporal pattern report written to: {patterns_path}")
+        console.print(Text(f"Aggregate temporal pattern report written to: {patterns_path}"))
     console.print("\nAnalysis complete. Interpret results only within the documented limits.")
 
 
